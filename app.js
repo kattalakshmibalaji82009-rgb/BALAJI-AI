@@ -2,7 +2,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { animate, inView } from "https://esm.sh/motion@12.23.24";
 
-const SUPABASE_URL = "https://unqzpiyyaumrsiaytbmg.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://unqzpiyyaumrsiaytbmg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_TP9xZUVFai-2c3dD2O3n7w_3PaXYdl5";
 
 const configured =

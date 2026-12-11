@@ -4,9 +4,9 @@ create table if not exists public.profiles (
   email text not null,
   full_name text,
   role text not null default 'viewer'
-    check (role in ('owner', 'admin', 'viewer')),
+    check (role in ('owner','admin','viewer')),
   status text not null default 'pending'
-    check (status in ('pending', 'approved', 'rejected', 'blocked')),
+    check (status in ('pending','approved','rejected','blocked')),
   created_at timestamptz not null default now()
 );
 
@@ -26,7 +26,7 @@ as $$
   select exists (
     select 1 from public.profiles
     where id = auth.uid()
-      and role in ('owner', 'admin')
+      and role in ('owner','admin')
       and status = 'approved'
   );
 $$;
@@ -51,14 +51,17 @@ security definer
 set search_path = public
 as $$
 begin
-  insert into public.profiles(id, email, full_name, role, status)
+  insert into public.profiles(
+    id,email,full_name,role,status
+  )
   values (
     new.id,
     new.email,
-    coalesce(new.raw_user_meta_data->>'full_name', ''),
+    coalesce(new.raw_user_meta_data->>'full_name',''),
     'viewer',
     'pending'
   );
+
   return new;
 end;
 $$;
@@ -112,7 +115,6 @@ on public.login_activity
 for select to authenticated
 using (public.is_admin());
 
--- Protect the main owner profile.
 create or replace function public.protect_owner_profile()
 returns trigger
 language plpgsql
@@ -120,14 +122,14 @@ as $$
 begin
   if old.role = 'owner' then
     if tg_op = 'DELETE' then
-      raise exception 'The main owner cannot be deleted.';
+      raise exception 'Owner account cannot be deleted.';
     end if;
 
     if new.id <> old.id
-       or new.role <> 'owner'
-       or new.status <> 'approved'
-       or new.email <> old.email then
-      raise exception 'The main owner account cannot be replaced, demoted or disabled.';
+      or new.role <> 'owner'
+      or new.status <> 'approved'
+      or new.email <> old.email then
+      raise exception 'Owner account cannot be replaced or demoted.';
     end if;
   end if;
 

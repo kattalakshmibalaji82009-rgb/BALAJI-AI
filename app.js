@@ -2,10 +2,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { animate, inView } from "https://esm.sh/motion@12.23.24";
 
-// Add your Supabase project details here.
-const SUPABASE_URL = "https://unqzpiyyaumrsiaytbmg.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_TP9xZUVFai-2c3dD2O3n7w_3PaXYdl5"
-;
+const SUPABASE_URL = "https://unqzpiyyaumrsiaytbmg.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_TP9xZUVFai-2c3dD2O3n7w_3PaXYdl5";
 
 const configured =
   SUPABASE_URL.startsWith("https://") &&
@@ -17,84 +15,75 @@ const supabase = configured
   : null;
 
 const $ = id => document.getElementById(id);
-
-let mode = "login";
 let currentProfile = null;
+let mode = "login";
 
 const tools = [
   ["📄", "PDF Hub", "Merge, split, rotate and organize PDF files."],
   ["🖼️", "Image Tools", "Resize, crop and compress images."],
-  ["🔤", "Text Tools", "Word count, character count and text formatting."],
-  ["▦", "QR Code Studio", "Create QR codes for text and links."],
-  ["🧮", "Smart Calculator Hub", "Percentage, GST, unit and everyday calculations."],
+  ["🔤", "Text Tools", "Word count and text formatting."],
+  ["▦", "QR Code Studio", "Create QR codes."],
+  ["🧮", "Smart Calculator Hub", "Percentage, GST and unit calculations."],
   ["🎓", "Student Hub", "Notes, quizzes, timetable and flashcards."],
-  ["📑", "Resume Builder", "Create a professional resume."],
-  ["🧾", "Business Tools", "Invoices, receipts, quotations and expenses."],
-  ["🗂️", "Personal File Manager", "Organize your personal workspace files."],
-  ["🔐", "Password Tools", "Password strength checker and generator."],
-  ["💻", "Online Code Playground", "Write and preview HTML, CSS and JavaScript."],
-  ["⌨️", "Typing Practice", "Practice typing and measure your speed."],
-  ["⏱️", "Productivity Hub", "Tasks, focus sessions and daily planning."],
-  ["🎨", "Designer Tools", "Color palettes, gradients and CSS shadows."],
-  ["🏷️", "Barcode & Label Studio", "Create printable labels and barcodes."],
-  ["📚", "Diploma Study Library", "Study resources organized by branch and semester."],
-  ["🧩", "Template Studio", "Use editable templates published by admins."],
-  ["🔔", "Notification Center", "View platform announcements."],
-  ["🛡️", "Account & Security Center", "Review your account and security information."]
+  ["📑", "Resume Builder", "Create professional resumes."],
+  ["🧾", "Business Tools", "Invoices, receipts and expenses."],
+  ["🗂️", "Personal File Manager", "Organize personal files."],
+  ["🔐", "Password Tools", "Password strength checker."],
+  ["💻", "Online Code Playground", "Write and preview code."],
+  ["⌨️", "Typing Practice", "Practice typing."],
+  ["⏱️", "Productivity Hub", "Tasks and daily planning."],
+  ["🎨", "Designer Tools", "Palettes, gradients and CSS shadows."],
+  ["🏷️", "Barcode & Label Studio", "Create printable labels."],
+  ["📚", "Diploma Study Library", "Study resources by branch and semester."],
+  ["🧩", "Template Studio", "Editable templates."],
+  ["🔔", "Notification Center", "Platform announcements."],
+  ["🛡️", "Account & Security Center", "Account and security information."]
 ];
 
-// ---------- Animation system ----------
+// ---------------- ANIMATIONS ----------------
 
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion =
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const ease = [0.22, 1, 0.36, 1];
-const springSettings = {
+
+const spring = {
   type: "spring",
   stiffness: 280,
   damping: 26,
   mass: 0.8
 };
 
-function animateEntrance(element, delay = 0) {
-  if (reduceMotion) {
-    element.style.opacity = "1";
-    element.style.transform = "none";
-    return;
-  }
-
-  animate(
-    element,
-    { opacity: [0, 1], y: [22, 0] },
-    { duration: 0.8, delay, ease }
-  );
-}
-
-function setupRevealAnimations(root = document) {
+function setupReveal(root = document) {
   const elements = root.querySelectorAll(".reveal, .tool-card");
-
-  if (reduceMotion) {
-    elements.forEach(el => {
-      el.style.opacity = "1";
-      el.style.transform = "none";
-    });
-    return;
-  }
 
   elements.forEach((element, index) => {
     if (element.dataset.revealReady) return;
     element.dataset.revealReady = "true";
 
+    if (reduceMotion) {
+      element.style.opacity = "1";
+      element.style.transform = "none";
+      return;
+    }
+
     inView(element, () => {
       animate(
         element,
         { opacity: [0, 1], y: [22, 0] },
-        { duration: 0.65, delay: Math.min(index * 0.025, 0.2), ease }
+        {
+          duration: 0.7,
+          delay: Math.min(index * 0.025, 0.2),
+          ease
+        }
       );
     }, { amount: "some", once: true });
   });
 }
 
 function setupMagneticButtons() {
-  if (reduceMotion || !window.matchMedia("(pointer: fine)").matches) return;
+  if (reduceMotion ||
+      !window.matchMedia("(pointer: fine)").matches) return;
 
   document.querySelectorAll(".btn, .icon-btn").forEach(button => {
     if (button.dataset.magnetic) return;
@@ -102,29 +91,32 @@ function setupMagneticButtons() {
 
     button.addEventListener("pointermove", event => {
       const rect = button.getBoundingClientRect();
-      const dx = event.clientX - rect.left - rect.width / 2;
-      const dy = event.clientY - rect.top - rect.height / 2;
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
 
-      animate(button, {
-        x: dx * 0.10,
-        y: dy * 0.10
-      }, springSettings);
+      animate(button, { x: x * 0.1, y: y * 0.1 }, spring);
     });
 
     button.addEventListener("pointerleave", () => {
-      animate(button, { x: 0, y: 0 }, springSettings);
+      animate(button, { x: 0, y: 0 }, spring);
     });
   });
 }
 
-function setupScrollProgress() {
+function setupProgress() {
   const bar = $("scrollProgress");
+  if (!bar) return;
+
   let scheduled = false;
 
   function update() {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-    bar.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+    const max =
+      document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = max > 0 ? window.scrollY / max : 0;
+    bar.style.transform =
+      `scaleX(${Math.max(0, Math.min(1, progress))})`;
+
     scheduled = false;
   }
 
@@ -138,37 +130,46 @@ function setupScrollProgress() {
   update();
 }
 
-function switchView(callback) {
+function changeView(callback) {
   if (!document.startViewTransition || reduceMotion) {
     callback();
     return;
   }
+
   document.startViewTransition(callback);
 }
 
-setupScrollProgress();
+setupProgress();
+setupReveal();
 setupMagneticButtons();
-setupRevealAnimations();
 
-// ---------- Theme ----------
+// ---------------- THEME ----------------
 
 const savedTheme = localStorage.getItem("balaji-theme");
-if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+
+if (savedTheme) {
+  document.documentElement.dataset.theme = savedTheme;
+}
 
 $("themeBtn").addEventListener("click", () => {
   const next =
-    document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme === "light"
+      ? "dark"
+      : "light";
 
   document.documentElement.dataset.theme = next;
   localStorage.setItem("balaji-theme", next);
 });
 
-// ---------- Messages ----------
+// ---------------- MESSAGES ----------------
 
 function showToast(message) {
   $("toast").textContent = message;
   $("toast").classList.remove("hidden");
-  setTimeout(() => $("toast").classList.add("hidden"), 3200);
+
+  setTimeout(() => {
+    $("toast").classList.add("hidden");
+  }, 3200);
 }
 
 function showAuthMessage(message) {
@@ -186,10 +187,10 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// ---------- Login and registration ----------
+// ---------------- LOGIN / REGISTER ----------------
 
-function setMode(nextMode) {
-  mode = nextMode;
+function setMode(next) {
+  mode = next;
 
   $("authTitle").textContent =
     mode === "login" ? "Welcome back." : "Create your account.";
@@ -197,18 +198,23 @@ function setMode(nextMode) {
   $("authSubtitle").textContent =
     mode === "login"
       ? "Log in to continue to your workspace."
-      : "Register to request access to BALAJI HUB.";
+      : "Create an account and request access.";
 
   $("nameField").classList.toggle("hidden", mode === "login");
   $("fullName").required = mode === "register";
+
   $("password").autocomplete =
     mode === "login" ? "current-password" : "new-password";
 
   $("submitBtn").innerHTML =
-    mode === "login" ? 'Log in <span>→</span>' : 'Create account <span>→</span>';
+    mode === "login"
+      ? 'Log in <span>→</span>'
+      : 'Create account <span>→</span>';
 
   $("switchText").textContent =
-    mode === "login" ? "Don't have an account?" : "Already registered?";
+    mode === "login"
+      ? "Don't have an account?"
+      : "Already registered?";
 
   $("switchMode").textContent =
     mode === "login" ? "Create account" : "Log in";
@@ -226,7 +232,7 @@ $("authForm").addEventListener("submit", async event => {
 
   if (!supabase) {
     showAuthMessage(
-      "Backend setup is incomplete. Add your Supabase URL and public key in app.js, then run schema.sql."
+      "Please configure your Supabase URL and public key in app.js."
     );
     return;
   }
@@ -251,30 +257,46 @@ $("authForm").addEventListener("submit", async event => {
 
       if (error) throw error;
 
+      if (!data.session) {
+        showAuthMessage(
+          "Registration was received, but no session was created. Check that email confirmation is disabled in Supabase."
+        );
+        return;
+      }
+
+      // Account is created as pending by the database trigger.
+      // Sign out immediately so the new user cannot use the session.
+      await supabase.auth.signOut();
+
       showAuthMessage(
-        data.session
-          ? "Registration received. Your account is waiting for administrator approval."
-          : "Check your email to confirm your account. Your account will need administrator approval."
+        "Registration successful! Your account is waiting for administrator approval. You can log in after approval."
       );
+
+      setMode("login");
     } else {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+      const { data, error } =
+        await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
 
       if (error) throw error;
+
       await loadDashboard(data.user);
     }
   } catch (error) {
-    showAuthMessage(error.message || "Unable to complete the request.");
+    showAuthMessage(error.message || "Unable to complete request.");
   } finally {
     $("submitBtn").disabled = false;
+
     $("submitBtn").innerHTML =
-      mode === "login" ? 'Log in <span>→</span>' : 'Create account <span>→</span>';
+      mode === "login"
+        ? 'Log in <span>→</span>'
+        : 'Create account <span>→</span>';
   }
 });
 
-// ---------- Dashboard ----------
+// ---------------- DASHBOARD ----------------
 
 async function loadDashboard(user) {
   const { data: profile, error } = await supabase
@@ -285,55 +307,67 @@ async function loadDashboard(user) {
 
   if (error || !profile) {
     await supabase.auth.signOut();
-    throw new Error("Your account profile is not ready. Contact the administrator.");
+    throw new Error("Account profile not found.");
+  }
+
+  if (profile.status !== "approved") {
+    await supabase.auth.signOut();
+
+    throw new Error(
+      profile.status === "pending"
+        ? "Your account is waiting for administrator approval."
+        : "Your account is not approved. Contact the administrator."
+    );
   }
 
   currentProfile = profile;
 
-  // Only successful login events are recorded here.
-  // Never store passwords or authentication tokens in activity logs.
   await supabase.from("login_activity").insert({
     user_id: user.id,
     event_type: "login_success",
     user_agent: navigator.userAgent
   });
 
-  switchView(() => {
+  changeView(() => {
     $("authView").classList.add("hidden");
     $("appView").classList.remove("hidden");
     $("logoutBtn").classList.remove("hidden");
   });
 
-  $("welcomeText").textContent = `Welcome, ${profile.full_name || profile.email}`;
+  $("welcomeText").textContent =
+    `Welcome, ${profile.full_name || profile.email}`;
+
   $("rolePill").textContent = profile.role.toUpperCase();
   $("roleStat").textContent = profile.role;
-  $("statusStat").textContent = profile.status;
+  $("statusStat").textContent = "Approved";
 
-  const approved = profile.status === "approved";
-  const isAdmin = ["owner", "admin"].includes(profile.role) && approved;
+  const isAdmin = ["owner", "admin"].includes(profile.role);
 
-  $("pendingPanel").classList.toggle("hidden", approved);
-  $("toolsSection").classList.toggle("hidden", !approved);
+  $("pendingPanel").classList.add("hidden");
+  $("toolsSection").classList.remove("hidden");
   $("adminSection").classList.toggle("hidden", !isAdmin);
 
   renderTools();
-  setupRevealAnimations($("appView"));
+  setupReveal($("appView"));
 
-  if (isAdmin) await loadAdminDashboard();
+  if (isAdmin) {
+    await loadAdminDashboard();
+  }
 }
 
-// ---------- Tool cards ----------
+// ---------------- TOOLS ----------------
 
 function renderTools() {
-  const search = $("searchTools").value.toLowerCase();
+  const query = $("searchTools").value.toLowerCase();
   const grid = $("toolGrid");
+
   grid.innerHTML = "";
 
   const filtered = tools.filter(tool =>
-    `${tool[1]} ${tool[2]}`.toLowerCase().includes(search)
+    `${tool[1]} ${tool[2]}`.toLowerCase().includes(query)
   );
 
-  filtered.forEach((tool, index) => {
+  filtered.forEach(tool => {
     const card = document.createElement("article");
     card.className = "tool-card";
 
@@ -349,18 +383,18 @@ function renderTools() {
   });
 
   if (!filtered.length) {
-    grid.innerHTML = '<div class="empty">No matching tools found.</div>';
+    grid.innerHTML =
+      '<div class="empty">No matching tools found.</div>';
   }
 
-  setupRevealAnimations(grid);
+  setupReveal(grid);
 }
 
 $("searchTools").addEventListener("input", renderTools);
 
-// Tool cards are visible now. Each card opens a workspace shell.
-// Individual tool features will be added as separate modules.
 function openTool(name) {
   const workspace = $("workspace");
+
   workspace.classList.remove("hidden");
 
   workspace.innerHTML = `
@@ -372,11 +406,11 @@ function openTool(name) {
       <button class="btn secondary" id="closeWorkspace">Close</button>
     </div>
     <p class="muted">
-      This workspace is reserved for the ${escapeHTML(name)} feature.
+      The ${escapeHTML(name)} workspace is ready for its feature module.
     </p>
     <div class="message">
-      The dashboard and account system are connected. This tool's full processing
-      features still need their own implementation.
+      This is currently a tool placeholder. Its actual processing features
+      still need to be implemented.
     </div>
   `;
 
@@ -390,7 +424,7 @@ function openTool(name) {
   });
 }
 
-// ---------- Administrator dashboard ----------
+// ---------------- ADMIN DASHBOARD ----------------
 
 async function loadAdminDashboard() {
   const { data: users, error } = await supabase
@@ -422,13 +456,17 @@ async function loadAdminDashboard() {
     return;
   }
 
-  const emailById = Object.fromEntries(users.map(user => [user.id, user.email]));
+  const emailById = Object.fromEntries(
+    users.map(user => [user.id, user.email])
+  );
 
   $("activity").innerHTML = logs.length
     ? `
       <div style="overflow-x:auto">
       <table class="table">
-        <thead><tr><th>Account</th><th>Event</th><th>Time</th></tr></thead>
+        <thead>
+          <tr><th>Account</th><th>Event</th><th>Time</th></tr>
+        </thead>
         <tbody>
           ${logs.map(log => `
             <tr>
@@ -439,7 +477,7 @@ async function loadAdminDashboard() {
           `).join("")}
         </tbody>
       </table></div>`
-    : '<div class="empty">No activity recorded yet.</div>';
+    : '<div class="empty">No login activity yet.</div>';
 }
 
 function renderUserTable(users, showApproval) {
@@ -465,8 +503,10 @@ function renderUserTable(users, showApproval) {
             <td>${escapeHTML(user.status)}</td>
             ${showApproval ? `
               <td>
-                <button class="btn primary" data-approve="${user.id}">Approve</button>
-                <button class="btn secondary" data-reject="${user.id}">Reject</button>
+                <button class="btn primary"
+                  data-approve="${user.id}">Approve</button>
+                <button class="btn secondary"
+                  data-reject="${user.id}">Reject</button>
               </td>` : ""}
           </tr>
         `).join("")}
@@ -476,36 +516,36 @@ function renderUserTable(users, showApproval) {
 }
 
 document.addEventListener("click", async event => {
-  const approveButton = event.target.closest("[data-approve]");
-  const rejectButton = event.target.closest("[data-reject]");
+  const approve = event.target.closest("[data-approve]");
+  const reject = event.target.closest("[data-reject]");
 
-  if (!approveButton && !rejectButton) return;
+  if (!approve && !reject) return;
 
-  const button = approveButton || rejectButton;
+  const button = approve || reject;
   const userId = button.dataset.approve || button.dataset.reject;
-  const newStatus = approveButton ? "approved" : "rejected";
+  const status = approve ? "approved" : "rejected";
 
   const { error } = await supabase
     .from("profiles")
-    .update({ status: newStatus })
+    .update({ status })
     .eq("id", userId);
 
   if (error) {
     showToast(error.message);
   } else {
-    showToast(`Account ${newStatus}.`);
+    showToast(`Account ${status}.`);
     await loadAdminDashboard();
   }
 });
 
-// ---------- Logout and session restore ----------
+// ---------------- LOGOUT / SESSION ----------------
 
 $("logoutBtn").addEventListener("click", async () => {
   if (supabase) await supabase.auth.signOut();
 
   currentProfile = null;
 
-  switchView(() => {
+  changeView(() => {
     $("appView").classList.add("hidden");
     $("authView").classList.remove("hidden");
     $("logoutBtn").classList.add("hidden");
@@ -514,6 +554,7 @@ $("logoutBtn").addEventListener("click", async () => {
   $("workspace").classList.add("hidden");
   $("email").value = "";
   $("password").value = "";
+
   setMode("login");
 });
 
@@ -536,5 +577,3 @@ if (supabase) {
     }
   });
 }
-
-setupMagneticButtons();

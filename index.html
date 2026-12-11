@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>BALAJI HUB | Your Digital Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Balaji Hub home">
+      <span class="brand-mark">BH</span>
+      <span>BALAJI <b>HUB</b></span>
+    </a>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Change theme">☼</button>
+      <button class="btn secondary hidden" id="logoutBtn">Log out</button>
+    </div>
+  </header>
+
+  <!-- LOGIN / REGISTRATION -->
+  <main id="authView" class="auth-layout">
+    <section class="auth-intro">
+      <div class="eyebrow">WELCOME TO YOUR WORKSPACE</div>
+      <h1>One hub.<br><span>Endless possibilities.</span></h1>
+      <p>Study smarter, create faster and organize your digital life with BALAJI HUB.</p>
+      <div class="intro-points">
+        <div>✦ 19 useful digital tools</div>
+        <div>✦ Student-friendly workspace</div>
+        <div>✦ Secure, approval-based accounts</div>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-card-top">
+        <div class="brand-mark">BH</div>
+        <span class="status-dot">● Secure access</span>
+      </div>
+
+      <div class="eyebrow" id="authEyebrow">YOUR ACCOUNT</div>
+      <h2 id="authTitle">Welcome back.</h2>
+      <p class="muted" id="authSubtitle">Log in to continue to your workspace.</p>
+
+      <div id="authMessage" class="message hidden" role="status"></div>
+
+      <form id="authForm">
+        <div class="form-field hidden" id="nameField">
+          <label for="fullName">FULL NAME</label>
+          <input id="fullName" type="text" autocomplete="name" placeholder="Enter your name">
+        </div>
+
+        <div class="form-field">
+          <label for="email">EMAIL ADDRESS</label>
+          <input id="email" type="email" autocomplete="email"
+                 placeholder="you@example.com" required>
+        </div>
+
+        <div class="form-field">
+          <label for="password">PASSWORD</label>
+          <input id="password" type="password" autocomplete="current-password"
+                 placeholder="Enter your password" minlength="6" required>
+        </div>
+
+        <button class="btn primary full-width" id="submitBtn" type="submit">
+          Log in <span>→</span>
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        <span id="switchText">Don't have an account?</span>
+        <a href="#" id="switchMode">Create account</a>
+      </p>
+
+      <p class="tiny-note">
+        New registrations require administrator approval before access is granted.
+      </p>
+    </section>
+  </main>
+
+  <!-- MAIN DASHBOARD -->
+  <main id="appView" class="dashboard hidden">
+    <section class="hero reveal">
+      <div class="hero-content">
+        <div class="eyebrow">YOUR DIGITAL WORKSPACE</div>
+        <h1>Make room for<br><span>great ideas.</span></h1>
+        <p>Everything you need to study, build, design and get things done.</p>
+        <div class="hero-meta">
+          <span class="role-pill" id="rolePill">VIEWER</span>
+          <span id="welcomeText">Welcome</span>
+        </div>
+      </div>
+      <div class="hero-decoration" aria-hidden="true">
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <div class="orb orb-three"></div>
+        <div class="hero-symbol">BH</div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card reveal">
+        <span>AVAILABLE TOOLS</span><strong>19</strong>
+      </article>
+      <article class="stat-card reveal">
+        <span>ACCOUNT STATUS</span><strong id="statusStat">Active</strong>
+      </article>
+      <article class="stat-card reveal">
+        <span>YOUR ROLE</span><strong id="roleStat">Viewer</strong>
+      </article>
+      <article class="stat-card reveal">
+        <span>WORKSPACE</span><strong>Ready</strong>
+      </article>
+    </section>
+
+    <section class="notice-panel hidden" id="pendingPanel">
+      <div class="notice-icon">◷</div>
+      <div>
+        <h2>Waiting for approval</h2>
+        <p>Your registration is saved. An administrator must approve your account before you can access the tools.</p>
+      </div>
+    </section>
+
+    <section id="toolsSection">
+      <div class="section-heading reveal">
+        <div>
+          <div class="eyebrow">EXPLORE YOUR WORKSPACE</div>
+          <h2>All your tools.</h2>
+          <p class="muted">Choose a tool to open its workspace.</p>
+        </div>
+        <input id="searchTools" class="search-input" type="search" placeholder="Search tools...">
+      </div>
+
+      <div class="tools-grid" id="toolGrid"></div>
+    </section>
+
+    <!-- ADMIN AREA -->
+    <section id="adminSection" class="hidden admin-section">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">CONTROL CENTRE</div>
+          <h2>Admin dashboard.</h2>
+          <p class="muted">Manage account requests and platform activity.</p>
+        </div>
+        <span class="role-pill">ADMIN ACCESS</span>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Pending registrations</h3>
+        <div id="pendingUsers">Loading...</div>
+      </div>
+
+      <div class="admin-panel">
+        <h3>All user accounts</h3>
+        <div id="allUsers">Loading...</div>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Recent successful logins</h3>
+        <div id="activity">Loading...</div>
+        <p class="tiny-note">
+          Failed-login monitoring requires an additional server-side function.
+        </p>
+      </div>
+    </section>
+
+    <!-- TOOL WORKSPACE -->
+    <section id="workspace" class="workspace-panel hidden"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand-mark small-mark">BH</div>
+    <p>BALAJI HUB</p>
+    <span>Your space to learn, create and grow.</span>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

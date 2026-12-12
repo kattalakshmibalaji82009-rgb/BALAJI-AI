@@ -430,6 +430,63 @@ input:focus{border-color:#4c83ff}
   margin:12px 0;
   font-size:14px;
 }
+  /* PDF HUB */
+
+.pdf-hub{
+  width:min(900px,94%);
+  margin:25px auto;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--glass);
+  backdrop-filter:blur(15px);
+}
+
+.pdf-actions{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+  margin:18px 0;
+}
+
+.pdf-box{
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#ffffff0b;
+}
+
+.pdf-box h3{margin-bottom:10px}
+
+.pdf-box input{
+  margin:10px 0;
+}
+
+.pdf-box button,.pdf-close{
+  padding:11px 14px;
+  border-radius:9px;
+  background:linear-gradient(100deg,#4169e1,#9254de);
+  color:white;
+  margin-top:8px;
+}
+
+.pdf-status{
+  color:var(--muted);
+  margin:12px 0;
+  overflow-wrap:anywhere;
+}
+
+.pdf-viewer{
+  width:100%;
+  height:65vh;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:white;
+}
+
+.pdf-hub input[type="number"]{
+  max-width:100%;
+}
 </style>
 </head>
 

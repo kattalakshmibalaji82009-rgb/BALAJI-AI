@@ -88,7 +88,7 @@ async function initializeDatabase() {
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'viewer'
-        CHECK (role IN ('owner','admin','viewer')),
+        CHECK (role IN ('owner','viewer')),
       status TEXT NOT NULL DEFAULT 'pending'
         CHECK (status IN ('pending','approved','rejected','disabled')),
       must_change_password BOOLEAN NOT NULL DEFAULT false,
@@ -105,6 +105,21 @@ async function initializeDatabase() {
     );
   `);
 
+  // Convert existing delegated Admin accounts to Viewer.
+  await pool.query(`
+    ALTER TABLE public.app_users
+    DROP CONSTRAINT IF EXISTS app_users_role_check;
+
+    UPDATE public.app_users
+    SET role = 'viewer',
+        updated_at = now()
+    WHERE role = 'admin';
+
+    ALTER TABLE public.app_users
+    ADD CONSTRAINT app_users_role_check
+    CHECK (role IN ('owner', 'viewer'));
+  `);
+
   const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
   const passwordHash = await hashPassword(process.env.ADMIN_PASSWORD);
 
@@ -116,8 +131,8 @@ async function initializeDatabase() {
   if (existing.rowCount === 0) {
     await pool.query(
       `INSERT INTO public.app_users
-       (full_name,email,password_hash,role,status)
-       VALUES ($1,$2,$3,'owner','approved')`,
+       (full_name, email, password_hash, role, status)
+       VALUES ($1, $2, $3, 'owner', 'approved')`,
       ["Main Admin", email, passwordHash]
     );
 
@@ -136,6 +151,8 @@ async function initializeDatabase() {
     console.log("Main Admin credentials synchronized.");
   }
 }
+
+
 
 
 

@@ -1,213 +1,1109 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1020">
-  <title>BALAJI HUB | Your Digital Workspace</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d19">
+<title>BALAJI HUB — Digital Workspace</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090d19;
+  --panel:#11182a;
+  --panel2:#171f35;
+  --text:#f4f6ff;
+  --muted:#9ca8c0;
+  --line:#29334b;
+  --accent:#8b7cff;
+  --cyan:#48dccc;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f4f6fc;
+  --panel:#fff;
+  --panel2:#eef1fa;
+  --text:#171c2b;
+  --muted:#66728a;
+  --line:#dfe4ef;
+  --accent:#6554dc;
+  --cyan:#119d91;
+}
+
+* { box-sizing:border-box; }
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:90px;
+}
+
+body {
+  margin:0;
+  background:
+    radial-gradient(ellipse at 10% 5%,#6554dc18,transparent 35%),
+    radial-gradient(ellipse at 95% 35%,#48dccc10,transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:"DM Sans",sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+button,input { font:inherit; }
+button,a { -webkit-tap-highlight-color:transparent; }
+
+a { color:var(--cyan); text-decoration:none; }
+button { cursor:pointer; }
+
+.hidden { display:none!important; }
+
+.scroll-progress {
+  position:fixed;
+  z-index:1000;
+  top:0;left:0;
+  height:3px;
+  width:100%;
+  background:linear-gradient(90deg,var(--accent),var(--cyan));
+  transform:scaleX(0);
+  transform-origin:left;
+  pointer-events:none;
+}
+
+header {
+  position:sticky;
+  top:0;
+  z-index:50;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px clamp(18px,5vw,65px);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  color:var(--text);
+  font-family:"Space Grotesk",sans-serif;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.brand b { color:var(--cyan); }
+
+.brand-mark {
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  color:white;
+  font-weight:800;
+  box-shadow:0 8px 28px #8b7cff40;
+}
+
+.top-actions { display:flex; gap:10px; }
+
+.btn,.icon-btn {
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:12px 18px;
+  color:var(--text);
+  background:var(--panel2);
+  transition:border-color .25s,box-shadow .25s;
+  will-change:transform;
+}
+
+.btn.primary {
+  color:white;
+  border:0;
+  background:linear-gradient(110deg,#8b7cff,#6252d8);
+  box-shadow:0 8px 25px #7565e43c;
+}
+
+.btn:hover,.icon-btn:hover {
+  border-color:var(--accent);
+  box-shadow:0 10px 30px #0002;
+}
+
+.btn:active,.icon-btn:active { transform:scale(.97); }
+
+.full { width:100%; }
+
+main {
+  width:min(1180px,92%);
+  margin:auto;
+}
+
+.auth-layout {
+  min-height:calc(100vh - 130px);
+  display:grid;
+  grid-template-columns:1fr minmax(320px,470px);
+  align-items:center;
+  gap:clamp(35px,7vw,100px);
+  padding:65px 0;
+}
+
+.eyebrow {
+  color:var(--cyan);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  margin-bottom:16px;
+}
+
+h1,h2,h3 {
+  font-family:"Space Grotesk",sans-serif;
+  letter-spacing:-1.5px;
+}
+
+.auth-intro h1 {
+  font-size:clamp(45px,7vw,83px);
+  line-height:1.02;
+  margin:0 0 23px;
+}
+
+.auth-intro h1 span,.hero h1 span {
+  background:linear-gradient(100deg,var(--accent),var(--cyan));
+  color:transparent;
+  background-clip:text;
+}
+
+.auth-intro>p {
+  color:var(--muted);
+  line-height:1.8;
+  max-width:480px;
+  font-size:17px;
+}
+
+.intro-points {
+  display:grid;
+  gap:16px;
+  margin-top:35px;
+  color:var(--muted);
+}
+
+.intro-points div::first-letter { color:var(--cyan); }
+
+.auth-card {
+  background:linear-gradient(150deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);
+  border-radius:27px;
+  padding:clamp(24px,4vw,40px);
+  box-shadow:0 30px 90px #0003;
+}
+
+.auth-card-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:35px;
+}
+
+.status-dot {
+  color:var(--cyan);
+  font-size:12px;
+}
+
+.auth-card h2 {
+  font-size:34px;
+  margin:0 0 8px;
+}
+
+.muted { color:var(--muted); line-height:1.7; }
+
+.form-field { margin:22px 0; }
+
+.form-field label {
+  display:block;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+.form-field input,.search {
+  width:100%;
+  padding:16px;
+  border-radius:13px;
+  border:1px solid var(--line);
+  outline:none;
+  background:var(--bg);
+  color:var(--text);
+  transition:border-color .2s,box-shadow .2s;
+}
+
+.form-field input:focus,.search:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px #8b7cff22;
+}
+
+.auth-switch {
+  text-align:right;
+  font-size:13px;
+  margin:12px 0 20px;
+  color:var(--muted);
+}
+
+.message {
+  border:1px solid var(--line);
+  background:var(--panel2);
+  padding:13px;
+  border-radius:12px;
+  color:var(--cyan);
+  font-size:13px;
+  line-height:1.6;
+  margin:15px 0;
+  overflow-wrap:anywhere;
+}
+
+.tiny {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin-top:22px;
+}
+
+.dashboard { padding:45px 0 80px; }
+
+.hero {
+  min-height:330px;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  padding:clamp(25px,6vw,65px);
+  border:1px solid var(--line);
+  border-radius:28px;
+  background:
+    radial-gradient(circle at 85% 25%,#8b7cff35,transparent 30%),
+    linear-gradient(130deg,var(--panel),var(--panel2));
+}
+
+.hero-content { position:relative;z-index:2; }
+
+.hero h1 {
+  font-size:clamp(42px,6vw,70px);
+  line-height:1.04;
+  margin:0 0 14px;
+}
+
+.hero p { color:var(--muted); }
+
+.hero-decoration {
+  position:absolute;
+  right:10%;
+  top:50%;
+  width:210px;
+  height:210px;
+  transform:translateY(-50%);
+}
+
+.hero-symbol {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font:800 75px "Space Grotesk";
+  color:white;
+  border-radius:40px;
+  background:linear-gradient(140deg,#8b7cffaa,#48dccc55);
+  box-shadow:0 20px 70px #8b7cff45;
+  transform:rotate(-9deg);
+}
+
+.orb {
+  position:absolute;
+  width:35px;
+  height:35px;
+  border-radius:50%;
+  background:var(--cyan);
+  filter:blur(1px);
+  animation:float 5s ease-in-out infinite alternate;
+}
+
+.orb.one { top:-12px;right:-15px; }
+.orb.two { bottom:5px;left:-20px;animation-delay:-2s; }
+
+@keyframes float {
+  to { transform:translate3d(0,18px,0) scale(1.1); }
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin:25px 0 60px;
+}
+
+.stat,.panel,.tool-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px;
+}
+
+.stat span {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.stat strong {
+  display:block;
+  font:700 26px "Space Grotesk";
+  margin-top:12px;
+}
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:20px;
+  margin:50px 0 22px;
+}
+
+.section-heading h2 { font-size:35px;margin:0; }
+
+.tools-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;
+}
+
+.tool-card {
+  min-height:185px;
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  transition:transform .4s var(--ease),border-color .3s,box-shadow .3s;
+}
+
+.tool-card::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  opacity:0;
+  background:radial-gradient(circle at var(--px,50%) var(--py,50%),#8b7cff30,transparent 65%);
+  transition:opacity .3s;
+}
+
+.tool-card:hover::before { opacity:1; }
+
+.tool-card:hover {
+  transform:translate3d(0,-6px,0);
+  border-color:var(--accent);
+  box-shadow:0 18px 40px #0003;
+}
+
+.tool-icon { font-size:29px; }
+
+.tool-card h3 { font-size:19px;margin:17px 0 7px; }
+
+.tool-card p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+
+.tool-open {
+  color:var(--cyan);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+
+.showcase {
+  position:relative;
+  overflow:hidden;
+  min-height:300px;
+  margin:60px 0;
+  padding:40px;
+  border:1px solid var(--line);
+  border-radius:25px;
+  background:radial-gradient(circle at 85% 40%,#8b7cff30,transparent 40%),var(--panel);
+}
+
+.showcase h2 {
+  max-width:550px;
+  font-size:clamp(30px,5vw,48px);
+}
+
+.showcase-art {
+  position:absolute;
+  width:170px;
+  height:170px;
+  right:13%;
+  top:50%;
+  display:grid;
+  place-items:center;
+  border:1px solid #ffffff40;
+  border-radius:35px;
+  background:linear-gradient(140deg,#8b7cff,#48dccc);
+  color:white;
+  font:800 55px "Space Grotesk";
+  transform:translateY(-50%) rotate(-10deg);
+  box-shadow:0 20px 60px #8b7cff45;
+}
+
+.panel { margin:20px 0;overflow:auto; }
+
+.table { width:100%;border-collapse:collapse;min-width:520px; }
+
+.table th,.table td {
+  text-align:left;
+  padding:13px;
+  border-bottom:1px solid var(--line);
+  font-size:13px;
+}
+
+.role {
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:20px;
+  color:var(--cyan);
+  background:#48dccc18;
+  font-size:11px;
+}
+
+footer {
+  padding:35px 20px;
+  text-align:center;
+  color:var(--muted);
+  border-top:1px solid var(--line);
+}
+
+.reveal {
+  opacity:0;
+  transform:translate3d(0,22px,0);
+}
+
+.reveal.visible {
+  opacity:1;
+  transform:translate3d(0,0,0);
+  transition:opacity .7s var(--ease),transform .7s var(--ease);
+}
+
+@media(max-width:850px) {
+  .auth-layout { grid-template-columns:1fr;max-width:520px; }
+  .auth-intro { text-align:center; }
+  .auth-intro>p { margin:auto; }
+  .intro-points { text-align:left;width:max-content;margin:28px auto; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .tools-grid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:560px) {
+  .tools-grid { grid-template-columns:1fr; }
+  .hero-decoration { opacity:.2;right:5%; }
+  .showcase-art { opacity:.25;right:5%; }
+  .section-heading { align-items:start;flex-direction:column; }
+  .search { max-width:100%; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+  .reveal { opacity:1;transform:none; }
+}
+</style>
 </head>
+
 <body>
-  <div class="scroll-progress" id="scrollProgress"></div>
+<div class="scroll-progress" id="progress"></div>
 
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Balaji Hub home">
-      <span class="brand-mark">BH</span>
-      <span>BALAJI <b>HUB</b></span>
-    </a>
-    <div class="top-actions">
-      <button class="icon-btn" id="themeBtn" aria-label="Change theme">☼</button>
-      <button class="btn secondary hidden" id="logoutBtn">Log out</button>
-    </div>
-  </header>
+<header>
+  <a class="brand" href="#">
+    <span class="brand-mark">BH</span>
+    <span>BALAJI <b>HUB</b></span>
+  </a>
+  <div class="top-actions">
+    <button class="icon-btn" id="themeButton" aria-label="Toggle theme">☼</button>
+    <button class="btn hidden" id="logoutButton">Log out</button>
+  </div>
+</header>
 
-  <!-- LOGIN / REGISTRATION -->
-  <main id="authView" class="auth-layout">
-    <section class="auth-intro">
-      <div class="eyebrow">WELCOME TO YOUR WORKSPACE</div>
+<main>
+  <section id="authView" class="auth-layout">
+    <div class="auth-intro">
+      <div class="eyebrow">YOUR DIGITAL WORKSPACE</div>
       <h1>One hub.<br><span>Endless possibilities.</span></h1>
       <p>Study smarter, create faster and organize your digital life with BALAJI HUB.</p>
       <div class="intro-points">
-        <div>✦ 19 useful digital tools</div>
+        <div>✦ Useful digital tools</div>
         <div>✦ Student-friendly workspace</div>
-        <div>✦ Secure, approval-based accounts</div>
+        <div>✦ Approval-based accounts</div>
       </div>
-    </section>
+    </div>
 
     <section class="auth-card">
       <div class="auth-card-top">
-        <div class="brand-mark">BH</div>
+        <span class="brand-mark">BH</span>
         <span class="status-dot">● Secure access</span>
       </div>
 
-      <div class="eyebrow" id="authEyebrow">YOUR ACCOUNT</div>
+      <div class="eyebrow">YOUR ACCOUNT</div>
       <h2 id="authTitle">Welcome back.</h2>
-      <p class="muted" id="authSubtitle">Log in to continue to your workspace.</p>
+      <p class="muted" id="authSubtitle">Log in to continue.</p>
 
       <div id="authMessage" class="message hidden" role="status"></div>
 
-      <!-- LOGIN AND REGISTRATION FORM -->
       <form id="authForm">
         <div class="form-field hidden" id="nameField">
           <label for="fullName">FULL NAME</label>
-          <input id="fullName" type="text"
-                 autocomplete="name"
-                 placeholder="Enter your name">
+          <input id="fullName" autocomplete="name" placeholder="Your full name">
         </div>
 
         <div class="form-field">
           <label for="email">EMAIL ADDRESS</label>
-          <input id="email" type="email"
-                 autocomplete="email"
-                 placeholder="you@example.com" required>
+          <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
         </div>
 
         <div class="form-field">
           <label for="password">PASSWORD</label>
-          <input id="password" type="password"
-                 autocomplete="current-password"
-                 placeholder="Enter your password"
-                 minlength="6" required>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
         </div>
 
         <p class="auth-switch" id="forgotRow">
-          <a href="#" id="forgotPasswordLink">Forgot password?</a>
+          <a href="#" id="forgotLink">Forgot password?</a>
         </p>
 
-        <button class="btn primary full-width" id="submitBtn" type="submit">
-          Log in <span>→</span>
-        </button>
+        <button class="btn primary full" id="submitButton" type="submit">Log in →</button>
       </form>
 
-      <!-- PASSWORD RESET FORM -->
       <form id="recoveryForm" class="hidden">
         <div class="form-field">
           <label for="newPassword">NEW PASSWORD</label>
-          <input id="newPassword" type="password"
-                 minlength="8" autocomplete="new-password"
-                 placeholder="Enter your new password" required>
+          <input id="newPassword" type="password" minlength="8" required autocomplete="new-password">
         </div>
-
         <div class="form-field">
-          <label for="confirmNewPassword">CONFIRM NEW PASSWORD</label>
-          <input id="confirmNewPassword" type="password"
-                 minlength="8" autocomplete="new-password"
-                 placeholder="Confirm your new password" required>
+          <label for="confirmPassword">CONFIRM NEW PASSWORD</label>
+          <input id="confirmPassword" type="password" minlength="8" required autocomplete="new-password">
         </div>
-
-        <button class="btn primary full-width" id="updatePasswordBtn" type="submit">
-          Update password →
-        </button>
+        <button class="btn primary full" type="submit" id="updateButton">Update password →</button>
       </form>
 
       <p class="auth-switch" id="switchRow">
         <span id="switchText">Don't have an account?</span>
-        <a href="#" id="switchMode">Create account</a>
+        <a href="#" id="switchLink">Create account</a>
       </p>
 
-      <p class="tiny-note" id="authNote">
+      <p class="tiny" id="authNote">
         New registrations require administrator approval before access is granted.
       </p>
     </section>
-  </main>
+  </section>
 
-  <!-- MAIN DASHBOARD -->
-  <main id="appView" class="dashboard hidden">
-    <section class="hero reveal">
+  <section id="dashboard" class="dashboard hidden">
+    <section class="hero">
       <div class="hero-content">
         <div class="eyebrow">YOUR DIGITAL WORKSPACE</div>
         <h1>Make room for<br><span>great ideas.</span></h1>
-        <p>Everything you need to study, build, design and get things done.</p>
-        <div class="hero-meta">
-          <span class="role-pill" id="rolePill">VIEWER</span>
-          <span id="welcomeText">Welcome</span>
-        </div>
+        <p class="muted">Everything you need to study, build and create.</p>
+        <p id="welcomeText"></p>
+        <span class="role" id="roleText"></span>
       </div>
       <div class="hero-decoration" aria-hidden="true">
-        <div class="orb orb-one"></div>
-        <div class="orb orb-two"></div>
-        <div class="orb orb-three"></div>
+        <div class="orb one"></div>
+        <div class="orb two"></div>
         <div class="hero-symbol">BH</div>
       </div>
     </section>
 
-    <section class="stats-grid">
-      <article class="stat-card reveal">
-        <span>AVAILABLE TOOLS</span><strong>19</strong>
-      </article>
-      <article class="stat-card reveal">
-        <span>ACCOUNT STATUS</span><strong id="statusStat">Active</strong>
-      </article>
-      <article class="stat-card reveal">
-        <span>YOUR ROLE</span><strong id="roleStat">Viewer</strong>
-      </article>
-      <article class="stat-card reveal">
-        <span>WORKSPACE</span><strong>Ready</strong>
-      </article>
+    <div class="stats">
+      <div class="stat"><span>AVAILABLE TOOLS</span><strong>19</strong></div>
+      <div class="stat"><span>ACCOUNT STATUS</span><strong id="accountStatus">—</strong></div>
+      <div class="stat"><span>YOUR ROLE</span><strong id="accountRole">—</strong></div>
+      <div class="stat"><span>WORKSPACE</span><strong>Ready</strong></div>
+    </div>
+
+    <section class="showcase reveal">
+      <div class="eyebrow">ONE WORKSPACE. MANY POSSIBILITIES.</div>
+      <h2>Designed to help you move forward.</h2>
+      <p class="muted">Learn, create, calculate and organize in one place.</p>
+      <div class="showcase-art" aria-hidden="true">BH</div>
     </section>
 
-    <section class="notice-panel hidden" id="pendingPanel">
-      <div class="notice-icon">◷</div>
-      <div>
-        <h2>Waiting for approval</h2>
-        <p>Your registration is saved. An administrator must approve your account before you can access the tools.</p>
-      </div>
+    <section id="pendingPanel" class="panel hidden">
+      <h2>Waiting for approval</h2>
+      <p class="muted">Your registration is saved. An administrator must approve your account before tool access is granted.</p>
     </section>
 
     <section id="toolsSection">
-      <div class="section-heading reveal">
+      <div class="section-heading">
         <div>
           <div class="eyebrow">EXPLORE YOUR WORKSPACE</div>
           <h2>All your tools.</h2>
-          <p class="muted">Choose a tool to open its workspace.</p>
         </div>
-        <input id="searchTools" class="search-input"
-               type="search" placeholder="Search tools...">
+        <input class="search" id="toolSearch" placeholder="Search tools...">
       </div>
       <div class="tools-grid" id="toolGrid"></div>
     </section>
 
-    <!-- ADMIN AREA -->
-    <section id="adminSection" class="hidden admin-section">
+    <section id="adminSection" class="hidden">
       <div class="section-heading">
         <div>
           <div class="eyebrow">CONTROL CENTRE</div>
           <h2>Admin dashboard.</h2>
-          <p class="muted">Manage account requests and platform activity.</p>
         </div>
-        <span class="role-pill">ADMIN ACCESS</span>
       </div>
-
-      <div class="admin-panel">
+      <div class="panel">
         <h3>Pending registrations</h3>
         <div id="pendingUsers">Loading...</div>
       </div>
-
-      <div class="admin-panel">
-        <h3>All user accounts</h3>
+      <div class="panel">
+        <h3>All accounts</h3>
         <div id="allUsers">Loading...</div>
       </div>
-
-      <div class="admin-panel">
+      <div class="panel">
         <h3>Recent successful logins</h3>
         <div id="activity">Loading...</div>
-        <p class="tiny-note">
-          Failed-login monitoring requires an additional server-side function.
-        </p>
       </div>
     </section>
 
-    <section id="workspace" class="workspace-panel hidden"></section>
-  </main>
+    <section id="workspace" class="panel hidden"></section>
+  </section>
+</main>
 
-  <footer class="footer">
-    <div class="brand-mark small-mark">BH</div>
-    <p>BALAJI HUB</p>
-    <span>Your space to learn, create and grow.</span>
-  </footer>
+<footer>
+  <strong>BALAJI HUB</strong>
+  <p>Your space to learn, create and grow.</p>
+</footer>
 
-  <div id="toast" class="toast hidden" role="status"></div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { animate, inView } from "https://esm.sh/motion@12.23.24";
 
-  <script type="module" src="app.js"></script>
+/* Replace this with your Supabase publishable key.
+   Never use a service_role or secret key in browser code. */
+const SUPABASE_URL = "https://unqzpiyyaumrsiaytbmg.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+
+const configured =
+  SUPABASE_KEY !== "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE" &&
+  SUPABASE_KEY.trim().length > 20;
+
+const supabase = configured
+  ? createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+const $ = id => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ease = [0.22,1,0.36,1];
+const spring = {type:"spring",stiffness:280,damping:26,mass:.8};
+
+let mode = "login";
+let profile = null;
+
+const toolData = [
+ ["📄","PDF Hub","Merge, split, rotate and organize PDF files."],
+ ["🖼️","Image Tools","Resize, crop and compress images."],
+ ["🔤","Text Tools","Word count, character count and formatting."],
+ ["▦","QR Code Studio","Create QR codes."],
+ ["🧮","Smart Calculator Hub","Percentage, GST and unit calculations."],
+ ["🎓","Student Hub","Notes, quizzes, timetable and flashcards."],
+ ["📑","Resume Builder","Create a professional resume."],
+ ["🧾","Business Tools","Invoices, receipts and expenses."],
+ ["🗂️","Personal File Manager","Organize personal files."],
+ ["🔐","Password Tools","Password strength checker."],
+ ["💻","Online Code Playground","Write and preview code."],
+ ["⌨️","Typing Practice","Practice typing."],
+ ["⏱️","Productivity Hub","Tasks and daily planning."],
+ ["🎨","Designer Tools","Color palettes and gradients."],
+ ["🏷️","Barcode & Label Studio","Create labels."],
+ ["📚","Diploma Study Library","Study resources by semester."],
+ ["🧩","Template Studio","Editable templates."],
+ ["🔔","Notification Center","Platform announcements."],
+ ["🛡️","Account & Security Center","Account information."]
+];
+
+function message(text) {
+  $("authMessage").textContent = text;
+  $("authMessage").classList.remove("hidden");
+}
+
+function clearMessage() {
+  $("authMessage").classList.add("hidden");
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+/* Entry choreography: first text, then card. */
+if (!reduceMotion) {
+  const intro = document.querySelector(".auth-intro");
+  [...intro.children].forEach((element,index) => {
+    animate(element,{opacity:[0,1],y:[22,0]},{
+      duration:.65,delay:index*.12,ease
+    });
+  });
+  animate(document.querySelector(".auth-card"),
+    {opacity:[0,1],y:[24,0],scale:[.985,1]},
+    {duration:.75,delay:.38,ease});
+}
+
+/* Scroll reveals: once true, amount some. */
+function setupReveals(root=document) {
+  root.querySelectorAll(".reveal,.stat,.tool-card,.panel").forEach((el,index) => {
+    if(el.dataset.revealed) return;
+    el.dataset.revealed="1";
+
+    if(reduceMotion) {
+      el.style.opacity="1";
+      el.style.transform="none";
+      return;
+    }
+
+    inView(el,() => {
+      animate(el,{opacity:[0,1],y:[20,0]},{
+        duration:.65,delay:Math.min(index*.035,.18),ease
+      });
+    },{once:true,amount:"some"});
+  });
+}
+setupReveals();
+
+/* Magnetic desktop buttons. */
+if(!reduceMotion && matchMedia("(pointer:fine)").matches) {
+  document.addEventListener("pointermove",event => {
+    const button=event.target.closest(".btn,.icon-btn");
+    if(!button) return;
+    const rect=button.getBoundingClientRect();
+    animate(button,{
+      x:(event.clientX-rect.left-rect.width/2)*.07,
+      y:(event.clientY-rect.top-rect.height/2)*.07
+    },spring);
+  });
+
+  document.addEventListener("pointerout",event => {
+    const button=event.target.closest(".btn,.icon-btn");
+    if(button && !button.contains(event.relatedTarget)) {
+      animate(button,{x:0,y:0,scale:1},spring);
+    }
+  });
+}
+
+/* Scroll progress: transforms only. */
+let scrollFrame=0;
+addEventListener("scroll",() => {
+  if(scrollFrame) return;
+  scrollFrame=requestAnimationFrame(() => {
+    const max=document.documentElement.scrollHeight-innerHeight;
+    $("progress").style.transform=`scaleX(${max>0?scrollY/max:0})`;
+    scrollFrame=0;
+  });
+},{passive:true});
+
+/* Theme preference. */
+$("themeButton").onclick=() => {
+  const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+  document.documentElement.dataset.theme=next;
+  localStorage.setItem("balaji-theme",next);
+};
+if(localStorage.getItem("balaji-theme")==="light") {
+  document.documentElement.dataset.theme="light";
+}
+
+/* Auth modes. */
+function setMode(next) {
+  mode=next;
+  $("authForm").classList.remove("hidden");
+  $("recoveryForm").classList.add("hidden");
+  $("authTitle").textContent=next==="login"?"Welcome back.":"Create your account.";
+  $("authSubtitle").textContent=next==="login"?"Log in to continue.":"Create an account and request access.";
+  $("nameField").classList.toggle("hidden",next==="login");
+  $("fullName").required=next==="register";
+  $("forgotRow").classList.toggle("hidden",next!=="login");
+  $("switchText").textContent=next==="login"?"Don't have an account?":"Already registered?";
+  $("switchLink").textContent=next==="login"?"Create account":"Log in";
+  $("submitButton").textContent=next==="login"?"Log in →":"Create account →";
+  $("switchRow").classList.remove("hidden");
+  $("authNote").classList.remove("hidden");
+  clearMessage();
+}
+$("switchLink").onclick=e=>{
+  e.preventDefault();
+  setMode(mode==="login"?"register":"login");
+};
+
+/* Password recovery email. */
+$("forgotLink").onclick=async e=>{
+  e.preventDefault();
+  if(!supabase) return message("Add your Supabase publishable key in this file first.");
+
+  const email=$("email").value.trim();
+  if(!email) return message("Enter your registered email address first.");
+
+  const redirectTo=location.origin+location.pathname;
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo});
+  if(error) return message(error.message);
+
+  message("If this email is registered, a reset link will be sent. Check your inbox.");
+};
+
+/* Supabase recovery callback. */
+if(supabase) {
+  supabase.auth.onAuthStateChange(event=>{
+    if(event==="PASSWORD_RECOVERY") {
+      $("authForm").classList.add("hidden");
+      $("recoveryForm").classList.remove("hidden");
+      $("switchRow").classList.add("hidden");
+      $("authNote").classList.add("hidden");
+      $("authTitle").textContent="Choose a new password.";
+      $("authSubtitle").textContent="Enter and confirm your new password.";
+      clearMessage();
+    }
+  });
+}
+
+/* Save replacement password. */
+$("recoveryForm").onsubmit=async e=>{
+  e.preventDefault();
+  if(!supabase) return message("Supabase is not configured.");
+
+  const password=$("newPassword").value;
+  if(password.length<8) return message("Use at least 8 characters.");
+  if(password!==$("confirmPassword").value) return message("Passwords do not match.");
+
+  const {error}=await supabase.auth.updateUser({password});
+  if(error) return message(error.message);
+
+  await supabase.auth.signOut();
+  $("newPassword").value="";
+  $("confirmPassword").value="";
+  setMode("login");
+  message("Password updated. You can now log in.");
+};
+
+/* Login and registration. */
+$("authForm").onsubmit=async e=>{
+  e.preventDefault();
+  if(!supabase) return message("Add your Supabase publishable key in this file first.");
+
+  const email=$("email").value.trim();
+  const password=$("password").value;
+  const button=$("submitButton");
+  button.disabled=true;
+  button.textContent="Please wait...";
+
+  try {
+    if(mode==="register") {
+      const fullName=$("fullName").value.trim();
+      const {data,error}=await supabase.auth.signUp({
+        email,password,
+        options:{data:{full_name:fullName}}
+      });
+      if(error) throw error;
+
+      if(data.session) await supabase.auth.signOut();
+
+      message(data.session
+        ?"Registration received. Wait for administrator approval."
+        :"Registration received. Check your email if confirmation is enabled, then wait for approval.");
+    } else {
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      await loadDashboard(data.user);
+    }
+  } catch(error) {
+    message(error.message);
+  } finally {
+    button.disabled=false;
+    button.textContent=mode==="login"?"Log in →":"Create account →";
+  }
+};
+
+/* Load profile and verify approval. */
+async function loadDashboard(user) {
+  const {data,error}=await supabase.from("profiles")
+    .select("id,email,full_name,role,status")
+    .eq("id",user.id).single();
+
+  if(error||!data) {
+    await supabase.auth.signOut();
+    throw new Error("Account profile not found. Contact the administrator.");
+  }
+
+  profile=data;
+
+  await supabase.from("login_activity").insert({
+    user_id:user.id,
+    event_type:"login_success",
+    user_agent:navigator.userAgent
+  });
+
+  $("authView").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("logoutButton").classList.remove("hidden");
+
+  $("welcomeText").textContent="Welcome, "+(data.full_name||data.email);
+  $("roleText").textContent=data.role.toUpperCase();
+  $("accountRole").textContent=data.role;
+  $("accountStatus").textContent=data.status;
+
+  const approved=data.status==="approved";
+  const admin=approved&&["owner","admin"].includes(data.role);
+
+  $("pendingPanel").classList.toggle("hidden",approved);
+  $("toolsSection").classList.toggle("hidden",!approved);
+  $("adminSection").classList.toggle("hidden",!admin);
+
+  if(approved) renderTools();
+  if(admin) await loadAdmin();
+  setupReveals($("dashboard"));
+}
+
+/* Render tool directory. */
+function renderTools() {
+  const query=$("toolSearch").value.toLowerCase();
+  const grid=$("toolGrid");
+  grid.innerHTML="";
+
+  const matches=toolData.filter(t=>(t[1]+" "+t[2]).toLowerCase().includes(query));
+
+  matches.forEach(t=>{
+    const card=document.createElement("article");
+    card.className="tool-card";
+    card.innerHTML=`
+      <div class="tool-icon">${t[0]}</div>
+      <h3>${escapeHTML(t[1])}</h3>
+      <p>${escapeHTML(t[2])}</p>
+      <span class="tool-open">OPEN WORKSPACE →</span>`;
+    card.onclick=()=>openTool(t[1]);
+    card.onpointermove=e=>{
+      const rect=card.getBoundingClientRect();
+      card.style.setProperty("--px",(e.clientX-rect.left)+"px");
+      card.style.setProperty("--py",(e.clientY-rect.top)+"px");
+    };
+    grid.append(card);
+  });
+
+  if(!matches.length) grid.textContent="No matching tools.";
+  setupReveals(grid);
+}
+$("toolSearch").oninput=renderTools;
+
+/* Tool cards are placeholders until each tool is implemented. */
+function openTool(name) {
+  const workspace=$("workspace");
+  workspace.classList.remove("hidden");
+  workspace.innerHTML=`
+    <h2>${escapeHTML(name)}</h2>
+    <p class="muted">This tool's full functionality has not been implemented yet.</p>
+    <button class="btn" id="closeWorkspace">Close</button>`;
+  $("closeWorkspace").onclick=()=>workspace.classList.add("hidden");
+  workspace.scrollIntoView({behavior:reduceMotion?"auto":"smooth"});
+}
+
+/* Admin account table. */
+async function loadAdmin() {
+  const {data:users,error}=await supabase.from("profiles")
+    .select("id,email,full_name,role,status,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    $("pendingUsers").textContent=error.message;
+    return;
+  }
+
+  const pending=users.filter(u=>u.status==="pending");
+
+  function table(rows,actions) {
+    if(!rows.length) return "<p class='muted'>No accounts found.</p>";
+    return `<table class="table">
+      <thead><tr><th>Account</th><th>Role</th><th>Status</th>${actions?"<th>Actions</th>":""}</tr></thead>
+      <tbody>${rows.map(u=>`<tr>
+        <td>${escapeHTML(u.full_name)}<br>${escapeHTML(u.email)}</td>
+        <td>${escapeHTML(u.role)}</td><td>${escapeHTML(u.status)}</td>
+        ${actions?`<td>
+          <button class="btn primary" data-approve="${escapeHTML(u.id)}">Approve</button>
+          <button class="btn" data-reject="${escapeHTML(u.id)}">Reject</button>
+        </td>`:""}
+      </tr>`).join("")}</tbody></table>`;
+  }
+
+  $("pendingUsers").innerHTML=table(pending,true);
+  $("allUsers").innerHTML=table(users,false);
+
+  const {data:logs,error:logError}=await supabase.from("login_activity")
+    .select("user_id,event_type,created_at")
+    .order("created_at",{ascending:false}).limit(30);
+
+  $("activity").innerHTML=logError
+    ? escapeHTML(logError.message)
+    : table(logs.map(log=>({
+        full_name:users.find(u=>u.id===log.user_id)?.full_name||"Unknown",
+        email:log.event_type+" · "+new Date(log.created_at).toLocaleString(),
+        role:"—",status:"—"
+      })),false);
+}
+
+/* Admin approval actions. */
+document.addEventListener("click",async e=>{
+  const approve=e.target.closest("[data-approve]");
+  const reject=e.target.closest("[data-reject]");
+  if(!approve&&!reject) return;
+
+  if(!profile||profile.status!=="approved"||
+     !["owner","admin"].includes(profile.role)) return;
+
+  const id=(approve||reject).dataset.approve||(approve||reject).dataset.reject;
+  const status=approve?"approved":"rejected";
+
+  const {error}=await supabase.from("profiles")
+    .update({status}).eq("id",id);
+
+  if(error) alert(error.message);
+  else await loadAdmin();
+});
+
+/* Logout. */
+$("logoutButton").onclick=async()=>{
+  await supabase.auth.signOut();
+  profile=null;
+  $("dashboard").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+  $("logoutButton").classList.add("hidden");
+  $("workspace").classList.add("hidden");
+  $("email").value="";
+  $("password").value="";
+  setMode("login");
+};
+
+/* Restore an existing session. */
+if(supabase) {
+  const {data:{session}}=await supabase.auth.getSession();
+  if(session?.user) {
+    try { await loadDashboard(session.user); }
+    catch(error) { message(error.message); }
+  }
+} else {
+  message("Add your Supabase publishable key in this file to connect your project.");
+}
+</script>
 </body>
 </html>

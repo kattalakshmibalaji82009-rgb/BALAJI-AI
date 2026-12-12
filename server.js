@@ -223,16 +223,17 @@ function requireLogin(req, res, next) {
   next();
 }
 
+
 function requireAdmin(req, res, next) {
-  if (!req.session.user ||
-      !["owner", "admin"].includes(req.session.user.role)) {
+  if (req.session.user?.role !== "owner") {
     return res.status(403).json({
-      message: "Administrator access required."
+      message: "Main Admin access required."
     });
   }
 
   next();
 }
+
 
 function requireOwner(req, res, next) {
   if (req.session.user?.role !== "owner") {

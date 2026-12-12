@@ -6,7 +6,7 @@
 ================================= */
 
 /* Backend URL will be added after deployment */
-const API_BASE = "YOUR_BACKEND_URL";
+const API_BASE = "";
 
 /* =================================
    TOOL DIRECTORY

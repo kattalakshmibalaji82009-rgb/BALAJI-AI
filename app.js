@@ -423,6 +423,269 @@ document.addEventListener("DOMContentLoaded", () => {
     console.warn("Preferences could not be loaded.");
   }
 });
+/* =================================
+   PDF HUB FUNCTIONS
+================================= */
+
+let currentPdfUrl = null;
+
+function openPDFHub() {
+  document.getElementById("pdfHub").classList.remove("hidden");
+  document.getElementById("pdfHub").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function closePDFHub() {
+  document.getElementById("pdfHub").classList.add("hidden");
+
+  const viewer = document.getElementById("pdfViewer");
+  viewer.src = "about:blank";
+  viewer.classList.add("hidden");
+
+  if (currentPdfUrl) {
+    URL.revokeObjectURL(currentPdfUrl);
+    currentPdfUrl = null;
+  }
+}
+
+function pdfStatus(message) {
+  document.getElementById("pdfStatus").textContent = message;
+}
+
+function checkPdfLibrary() {
+  if (!window.PDFLib) {
+    throw new Error("PDF library did not load. Check your internet connection or script settings.");
+  }
+}
+
+function downloadPDF(bytes, filename) {
+  const blob = new Blob([bytes], {
+    type: "application/pdf"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function getPdfDocument(file) {
+  checkPdfLibrary();
+
+  if (!file || file.type !== "application/pdf") {
+    throw new Error("Please select a valid PDF file.");
+  }
+
+  const bytes = await file.arrayBuffer();
+  return PDFLib.PDFDocument.load(bytes);
+}
+
+/* VIEW PDF */
+
+async function viewPDF() {
+  try {
+    const file = document.getElementById("viewPdfFile").files[0];
+
+    if (!file) {
+      throw new Error("Choose a PDF file first.");
+    }
+
+    if (file.type !== "application/pdf") {
+      throw new Error("Please select a valid PDF file.");
+    }
+
+    if (currentPdfUrl) {
+      URL.revokeObjectURL(currentPdfUrl);
+    }
+
+    currentPdfUrl = URL.createObjectURL(file);
+
+    const viewer = document.getElementById("pdfViewer");
+    viewer.src = currentPdfUrl;
+    viewer.classList.remove("hidden");
+
+    pdfStatus("PDF opened. Use the viewer controls to read it.");
+  } catch (error) {
+    pdfStatus(error.message);
+  }
+}
+
+/* MERGE PDFS */
+
+async function mergePDFs() {
+  try {
+    checkPdfLibrary();
+
+    const files = Array.from(
+      document.getElementById("mergePdfFiles").files
+    );
+
+    if (files.length < 2) {
+      throw new Error("Select at least two PDF files.");
+    }
+
+    const merged = await PDFLib.PDFDocument.create();
+
+    for (const file of files) {
+      pdfStatus("Adding " + file.name + "...");
+
+      const source = await getPdfDocument(file);
+      const pages = await merged.copyPages(
+        source,
+        source.getPageIndices()
+      );
+
+      pages.forEach(page => merged.addPage(page));
+    }
+
+    const bytes = await merged.save();
+    downloadPDF(bytes, "merged-document.pdf");
+
+    pdfStatus("PDF files merged successfully.");
+  } catch (error) {
+    pdfStatus("Merge failed: " + error.message);
+  }
+}
+
+/* PARSE PAGE NUMBERS */
+
+function parsePageNumbers(value, totalPages) {
+  const pages = new Set();
+
+  const parts = value.split(",").map(item => item.trim());
+
+  for (const part of parts) {
+    if (!part) continue;
+
+    if (part.includes("-")) {
+      const range = part.split("-");
+
+      if (range.length !== 2) {
+        throw new Error("Invalid page range.");
+      }
+
+      const start = Number(range[0]);
+      const end = Number(range[1]);
+
+      if (
+        !Number.isInteger(start) ||
+        !Number.isInteger(end) ||
+        start < 1 ||
+        end > totalPages ||
+        start > end
+      ) {
+        throw new Error("Check your page range.");
+      }
+
+      for (let page = start; page <= end; page++) {
+        pages.add(page - 1);
+      }
+    } else {
+      const page = Number(part);
+
+      if (
+        !Number.isInteger(page) ||
+        page < 1 ||
+        page > totalPages
+      ) {
+        throw new Error("Page number is outside the PDF.");
+      }
+
+      pages.add(page - 1);
+    }
+  }
+
+  if (!pages.size) {
+    throw new Error("Enter the page numbers to extract.");
+  }
+
+  return Array.from(pages).sort((a, b) => a - b);
+}
+
+/* SPLIT PDF */
+
+async function splitPDF() {
+  try {
+    const file = document.getElementById("splitPdfFile").files[0];
+    const pageText = document.getElementById("splitPages").value.trim();
+
+    if (!file) {
+      throw new Error("Choose a PDF file.");
+    }
+
+    if (!pageText) {
+      throw new Error("Enter the page numbers.");
+    }
+
+    const source = await getPdfDocument(file);
+    const pageNumbers = parsePageNumbers(
+      pageText,
+      source.getPageCount()
+    );
+
+    const output = await PDFLib.PDFDocument.create();
+
+    const copiedPages = await output.copyPages(
+      source,
+      pageNumbers
+    );
+
+    copiedPages.forEach(page => output.addPage(page));
+
+    const bytes = await output.save();
+
+    downloadPDF(bytes, "split-document.pdf");
+
+    pdfStatus("Selected pages exported successfully.");
+  } catch (error) {
+    pdfStatus("Split failed: " + error.message);
+  }
+}
+
+/* ROTATE PDF */
+
+async function rotatePDF() {
+  try {
+    const file = document.getElementById("rotatePdfFile").files[0];
+    const degrees = Number(
+      document.getElementById("rotateDegrees").value
+    );
+
+    if (!file) {
+      throw new Error("Choose a PDF file.");
+    }
+
+    if (
+      !Number.isInteger(degrees) ||
+      degrees % 90 !== 0
+    ) {
+      throw new Error("Enter a rotation of 90, 180, 270, or 360 degrees.");
+    }
+
+    const pdf = await getPdfDocument(file);
+    const pages = pdf.getPages();
+
+    pages.forEach(page => {
+      const current = page.getRotation().angle;
+      page.setRotation(
+        PDFLib.degrees((current + degrees) % 360)
+      );
+    });
+
+    const bytes = await pdf.save();
+
+    downloadPDF(bytes, "rotated-document.pdf");
+
+    pdfStatus("PDF pages rotated successfully.");
+  } catch (error) {
+    pdfStatus("Rotation failed: " + error.message);
+  }
+}
 
 /* HTML BUTTON FUNCTIONS */
 

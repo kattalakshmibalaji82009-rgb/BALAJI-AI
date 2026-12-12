@@ -697,3 +697,10 @@ window.register = register;
 window.logout = logout;
 window.toggleTheme = toggleTheme;
 window.loadAdminUsers = loadAdminUsers;
+
+window.openPDFHub = openPDFHub;
+window.closePDFHub = closePDFHub;
+window.viewPDF = viewPDF;
+window.mergePDFs = mergePDFs;
+window.splitPDF = splitPDF;
+window.rotatePDF = rotatePDF;

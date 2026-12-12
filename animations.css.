@@ -1,0 +1,285 @@
+
+/* BALAJI HUB — Motion design layer */
+
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-duration: 700ms;
+}
+
+/* Keep animations compositor-friendly */
+.motion-ready .motion-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+}
+
+.motion-ready .motion-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 700ms var(--motion-ease),
+    opacity 700ms var(--motion-ease);
+}
+
+/* Editorial line reveal */
+.motion-line-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.motion-line-mask > span {
+  display: inline-block;
+  transform: translate3d(0, 110%, 0);
+}
+
+.motion-line-mask.is-visible > span {
+  transform: translate3d(0, 0, 0);
+  transition: transform 850ms var(--motion-ease);
+}
+
+/* Magnetic and tactile buttons */
+.btn,
+.icon-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  will-change: transform;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.btn::after,
+.icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    #ffffff25 48%,
+    transparent 76%
+  );
+  transform: translate3d(-110%, 0, 0);
+  transition: transform 650ms var(--motion-ease);
+}
+
+.btn:hover::after,
+.icon-btn:hover::after {
+  transform: translate3d(110%, 0, 0);
+}
+
+.btn:active,
+.icon-btn:active {
+  transform: scale(0.97);
+}
+
+/* Bento cards */
+.tool-card,
+.stat-card,
+.admin-panel {
+  transform: translate3d(0, 0, 0);
+  transform-origin: center;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+  will-change: transform;
+}
+
+.tool-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.tool-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+    #8b7cff24,
+    transparent 60%
+  );
+  transition: opacity 300ms ease;
+}
+
+.tool-card:hover::before {
+  opacity: 1;
+}
+
+.tool-card:hover,
+.stat-card:hover,
+.admin-panel:hover {
+  transform: translate3d(0, -5px, 0);
+  border-color: var(--accent);
+  box-shadow: 0 18px 45px #0003;
+}
+
+/* Hero visual */
+.hero-decoration {
+  transform: translate3d(0, var(--hero-parallax, 0px), 0);
+  will-change: transform;
+}
+
+.orb {
+  will-change: transform;
+  animation: orbFloat 7s ease-in-out infinite alternate;
+}
+
+.orb-two {
+  animation-delay: -2s;
+}
+
+.orb-three {
+  animation-delay: -4s;
+}
+
+@keyframes orbFloat {
+  from {
+    transform: translate3d(0, -8px, 0) scale(1);
+  }
+  to {
+    transform: translate3d(0, 12px, 0) scale(1.04);
+  }
+}
+
+/* Scroll showcase */
+.motion-showcase {
+  position: relative;
+  min-height: 420px;
+  margin: 70px 0;
+  padding: clamp(24px, 5vw, 60px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 80% 20%, #8b7cff25, transparent 40%),
+    var(--panel);
+}
+
+.showcase-content {
+  position: relative;
+  z-index: 2;
+  max-width: 600px;
+}
+
+.showcase-visual {
+  position: absolute;
+  width: min(42%, 360px);
+  aspect-ratio: 1;
+  right: 8%;
+  top: 50%;
+  transform: translate3d(0, -50%, 0);
+  border-radius: 32px;
+  border: 1px solid #ffffff25;
+  background:
+    linear-gradient(145deg, #8b7cff55, #45d9c522),
+    var(--panel2);
+  box-shadow: 0 30px 90px #0004;
+  will-change: transform;
+}
+
+.showcase-visual::before,
+.showcase-visual::after {
+  content: "";
+  position: absolute;
+  border: 1px solid #ffffff35;
+  border-radius: 24px;
+  inset: 12%;
+  transform: rotate(12deg);
+}
+
+.showcase-visual::after {
+  inset: 24%;
+  transform: rotate(-12deg);
+  background: #45d9c515;
+}
+
+.showcase-visual span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(44px, 8vw, 90px);
+  font-weight: 950;
+  letter-spacing: -0.08em;
+  color: white;
+}
+
+/* Native View Transition support */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 350ms;
+  animation-timing-function: var(--motion-ease);
+}
+
+::view-transition-old(root) {
+  animation-name: viewFadeOut;
+}
+
+::view-transition-new(root) {
+  animation-name: viewFadeIn;
+}
+
+@keyframes viewFadeOut {
+  to {
+    opacity: 0;
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Mobile performance and accessibility */
+@media (max-width: 700px) {
+  .motion-showcase {
+    min-height: 500px;
+  }
+
+  .showcase-visual {
+    width: 65%;
+    right: 17%;
+    top: auto;
+    bottom: 18px;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .motion-ready .motion-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .motion-line-mask > span {
+    transform: none;
+  }
+
+  .hero-decoration,
+  .showcase-visual {
+    transform: none !important;
+  }
+}

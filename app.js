@@ -428,6 +428,8 @@ document.addEventListener("DOMContentLoaded", () => {
 ================================= */
 
 let currentPdfUrl = null;
+let mergedPdfBytes = null;
+let mergedPdfUrl = null;
 
 function openPDFHub() {
   document.getElementById("pdfHub").classList.remove("hidden");
@@ -516,6 +518,27 @@ async function viewPDF() {
 }
 
 /* MERGE PDFS */
+function previewMergedPDF() {
+  if (!mergedPdfUrl) {
+    pdfStatus("Please merge PDFs first.");
+    return;
+  }
+
+  const viewer = document.getElementById("pdfViewer");
+  viewer.src = mergedPdfUrl;
+  viewer.classList.remove("hidden");
+
+  viewer.scrollIntoView({ behavior: "smooth" });
+}
+
+function downloadMergedPDF() {
+  if (!mergedPdfBytes) {
+    pdfStatus("Please merge PDFs first.");
+    return;
+  }
+
+  downloadPDF(mergedPdfBytes, "merged-document.pdf");
+}
 
 async function mergePDFs() {
   try {
@@ -543,10 +566,19 @@ async function mergePDFs() {
       pages.forEach(page => merged.addPage(page));
     }
 
-    const bytes = await merged.save();
-    downloadPDF(bytes, "merged-document.pdf");
+    mergedPdfBytes = await merged.save();
 
-    pdfStatus("PDF files merged successfully.");
+if (mergedPdfUrl) {
+  URL.revokeObjectURL(mergedPdfUrl);
+}
+
+mergedPdfUrl = URL.createObjectURL(
+  new Blob([mergedPdfBytes], { type: "application/pdf" })
+);
+
+document.getElementById("pdfResult").classList.remove("hidden");
+
+pdfStatus("PDF merged successfully! Preview or download it.");
   } catch (error) {
     pdfStatus("Merge failed: " + error.message);
   }
@@ -704,3 +736,5 @@ window.viewPDF = viewPDF;
 window.mergePDFs = mergePDFs;
 window.splitPDF = splitPDF;
 window.rotatePDF = rotatePDF;
+window.previewMergedPDF = previewMergedPDF;
+window.downloadMergedPDF = downloadMergedPDF;

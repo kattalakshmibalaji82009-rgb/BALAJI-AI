@@ -106,6 +106,7 @@ async function initializeDatabase() {
   `);
 
   const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
+  const passwordHash = await hashPassword(process.env.ADMIN_PASSWORD);
 
   const existing = await pool.query(
     "SELECT id FROM public.app_users WHERE email = $1",
@@ -113,10 +114,6 @@ async function initializeDatabase() {
   );
 
   if (existing.rowCount === 0) {
-    const passwordHash = await hashPassword(
-      process.env.ADMIN_PASSWORD
-    );
-
     await pool.query(
       `INSERT INTO public.app_users
        (full_name,email,password_hash,role,status)
@@ -126,9 +123,21 @@ async function initializeDatabase() {
 
     console.log("Main Admin account created.");
   } else {
-    console.log("Main Admin account already exists.");
+    await pool.query(
+      `UPDATE public.app_users
+       SET password_hash = $1,
+           role = 'owner',
+           status = 'approved',
+           updated_at = now()
+       WHERE email = $2`,
+      [passwordHash, email]
+    );
+
+    console.log("Main Admin credentials synchronized.");
   }
 }
+
+
 
 /* MIDDLEWARE */
 

@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152e">
+<title>BALAJI HUB</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --text:#fff;
+  --muted:#b9c9e8;
+  --glass:rgba(255,255,255,.09);
+  --border:rgba(255,255,255,.17);
+  --accent:#72a9ff;
+}
+
+body{
+  min-height:100vh;
+  font-family:Arial,sans-serif;
+  color:var(--text);
+  background:#07152e;
+  overflow-x:hidden;
+  isolation:isolate;
+  transition:background .4s,color .4s;
+}
+
+/* ANIMATED BACKGROUND LAYER */
+
+#background{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  z-index:-2;
+  pointer-events:none;
+  background:#07152e;
+  transition:background .5s;
+}
+
+.bg-lines,.bg-lines:before,.bg-lines:after{
+  position:absolute;
+  inset:-50%;
+  content:"";
+  pointer-events:none;
+}
+
+.bg-lines{
+  background:
+    radial-gradient(ellipse at 25% 35%,#174b89 0%,transparent 42%),
+    radial-gradient(ellipse at 75% 65%,#183d70 0%,transparent 42%);
+  animation:blueFlow 16s ease-in-out infinite alternate;
+}
+
+.bg-lines:before{
+  background:repeating-linear-gradient(
+    125deg,transparent 0 65px,
+    #b7dcff40 67px,transparent 69px 135px
+  );
+  animation:lineFlow 22s linear infinite;
+}
+
+.bg-lines:after{
+  background:repeating-linear-gradient(
+    40deg,transparent 0 110px,
+    #8fc5ff22 112px,transparent 114px 210px
+  );
+  animation:lineFlow2 18s linear infinite;
+}
+
+@keyframes blueFlow{
+  from{transform:translate(-3%,-2%) scale(1)}
+  to{transform:translate(3%,2%) scale(1.12)}
+}
+@keyframes lineFlow{
+  from{transform:rotate(0deg) translateX(-3%)}
+  to{transform:rotate(8deg) translateX(3%)}
+}
+@keyframes lineFlow2{
+  from{transform:rotate(0deg) translateY(-2%)}
+  to{transform:rotate(-7deg) translateY(3%)}
+}
+
+/* SILVER GEOMETRY */
+
+.bg-silver{
+  background:#191b20!important;
+}
+.bg-silver .bg-lines{
+  background:
+    repeating-linear-gradient(45deg,transparent 0 70px,#cbd0dc55 71px,transparent 73px 140px),
+    repeating-linear-gradient(-45deg,transparent 0 90px,#aeb8c755 91px,transparent 93px 180px);
+  animation:silverMove 12s ease-in-out infinite alternate;
+}
+@keyframes silverMove{
+  from{transform:scale(.9) rotate(-3deg)}
+  to{transform:scale(1.12) rotate(3deg)}
+}
+
+/* NEON BACKGROUND */
+
+.bg-neon{
+  background:#10051f!important;
+}
+.bg-neon .bg-lines{
+  background:
+    radial-gradient(ellipse at 20% 30%,#00e5ff88,transparent 40%),
+    radial-gradient(ellipse at 80% 60%,#ec00ff88,transparent 40%),
+    radial-gradient(ellipse at 50% 90%,#7040ff77,transparent 35%);
+  filter:blur(5px);
+  animation:neonMove 8s ease-in-out infinite alternate;
+}
+.bg-neon .bg-lines:before{
+  background:repeating-linear-gradient(130deg,transparent 0 80px,#ff39d455 82px,transparent 85px 150px);
+}
+@keyframes neonMove{
+  from{transform:translate(-5%,-3%) scale(1)}
+  to{transform:translate(5%,5%) scale(1.15)}
+}
+
+/* COLORFUL RIBBONS */
+
+.bg-ribbons{
+  background:#24204b!important;
+}
+.bg-ribbons .bg-lines{
+  background:
+    radial-gradient(ellipse at 15% 30%,#ff77c877,transparent 40%),
+    radial-gradient(ellipse at 80% 35%,#6c8dff99,transparent 40%),
+    radial-gradient(ellipse at 50% 90%,#ffb45e77,transparent 40%);
+  animation:ribbonMove 9s ease-in-out infinite alternate;
+}
+@keyframes ribbonMove{
+  from{transform:translateX(-6%) rotate(-4deg) scale(1)}
+  to{transform:translateX(6%) rotate(4deg) scale(1.12)}
+}
+
+/* TOPOGRAPHIC STYLE */
+
+.bg-topo{
+  background:#eee7d9!important;
+}
+.bg-topo .bg-lines{
+  background:repeating-radial-gradient(
+    ellipse at 50% 50%,
+    transparent 0 20px,
+    #7d665044 21px 22px,
+    transparent 23px 39px
+  );
+  animation:topoMove 20s ease-in-out infinite alternate;
+}
+@keyframes topoMove{
+  from{transform:scale(1) rotate(-5deg)}
+  to{transform:scale(1.3) rotate(5deg)}
+}
+.bg-topo~#auth,.bg-topo~#dashboard{
+  color:#332b26;
+}
+.bg-topo~#auth .subtitle,
+.bg-topo~#dashboard p{color:#66574c}
+
+/* FUTURISTIC DATA GRID */
+
+.bg-ai{
+  background:#080f19!important;
+}
+.bg-ai .bg-lines{
+  background:
+    linear-gradient(90deg,transparent 49%,#38d9ff30 50%,transparent 51%),
+    linear-gradient(transparent 49%,#38d9ff30 50%,transparent 51%);
+  background-size:55px 55px;
+  transform:perspective(350px) rotateX(55deg) scale(2);
+  animation:gridMove 8s linear infinite;
+}
+.bg-ai .bg-lines:before{
+  background:radial-gradient(circle,#65eaff 1px,transparent 3px);
+  background-size:55px 55px;
+}
+@keyframes gridMove{
+  from{background-position:0 0}
+  to{background-position:0 110px}
+}
+
+/* LIGHT THEME */
+
+body.light{
+  --text:#17203b;
+  --muted:#53617d;
+  --glass:rgba(255,255,255,.76);
+  --border:rgba(30,60,110,.16);
+  background:#eef2ff;
+}
+body.light #background{opacity:.28}
+
+/* GENERAL UI */
+
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+
+.container{
+  width:min(92%,420px);
+  margin:7vh auto;
+  padding:30px;
+  border:1px solid var(--border);
+  border-radius:24px;
+  background:var(--glass);
+  backdrop-filter:blur(18px);
+  box-shadow:0 20px 60px #0005;
+  animation:appear .7s ease;
+}
+
+@keyframes appear{
+  from{opacity:0;transform:translateY(25px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.logo{
+  text-align:center;
+  font-size:30px;
+  font-weight:900;
+  letter-spacing:2px;
+  color:#91b9ff;
+  margin-bottom:8px;
+}
+.subtitle{
+  text-align:center;
+  color:var(--muted);
+  margin-bottom:28px;
+  font-size:14px;
+}
+h2{margin-bottom:15px}
+
+input{
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  border:1px solid var(--border);
+  border-radius:11px;
+  outline:none;
+  background:#ffffff12;
+  color:var(--text);
+}
+input::placeholder{color:var(--muted)}
+input:focus{border-color:#4c83ff}
+
+.main-btn{
+  width:100%;
+  padding:14px;
+  margin-top:13px;
+  border-radius:11px;
+  color:white;
+  font-weight:bold;
+  background:linear-gradient(100deg,#4169e1,#9254de);
+  transition:.25s;
+}
+.main-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 25px #4169e155;
+}
+.main-btn:active{transform:scale(.97)}
+
+.link{
+  text-align:center;
+  margin-top:20px;
+  color:#9ebeff;
+  cursor:pointer;
+}
+
+/* BACKGROUND SELECTOR */
+
+.bg-selector{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:18px 0;
+}
+.bg-option{
+  padding:9px 11px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  background:var(--glass);
+  color:var(--text);
+  font-size:12px;
+  transition:.2s;
+}
+.bg-option.active{
+  border:2px solid #72a9ff;
+  background:#4169e155;
+}
+
+/* DASHBOARD */
+
+#dashboard{
+  width:min(1100px,94%);
+  margin:25px auto;
+  animation:appear .6s ease;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--glass);
+  backdrop-filter:blur(15px);
+}
+.topbar h1{color:#91b9ff;font-size:25px}
+.topbar p{color:var(--muted);margin-top:5px}
+.actions{display:flex;gap:8px}
+.small-btn{
+  padding:10px 14px;
+  border-radius:9px;
+  color:white;
+  background:linear-gradient(100deg,#4169e1,#9254de);
+}
+.welcome{margin:30px 5px 20px}
+.welcome h2{font-size:25px}
+.welcome p{color:var(--muted);margin-top:7px}
+.tools{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:15px;
+  margin-top:18px;
+}
+.tool{
+  min-height:115px;
+  padding:19px 12px;
+  text-align:center;
+  border-radius:17px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  transition:transform .25s,background .25s;
+  animation:appear .6s ease both;
+}
+.tool:hover{
+  transform:translateY(-6px);
+  background:#4c83ff33;
+}
+.emoji{font-size:29px;display:block;margin-bottom:12px}
+.tool h3{font-size:14px}
+.footer{
+  text-align:center;
+  padding:30px 10px;
+  color:var(--muted);
+  font-size:13px;
+}
+
+@media(max-width:480px){
+  .container{padding:23px}
+  .tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tool{min-height:105px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="background">
+  <div class="bg-lines"></div>
+</div>
+
+<!-- LOGIN AND REGISTRATION -->
+
+<div class="container" id="auth">
+  <div class="logo">⚡ BALAJI HUB</div>
+  <p class="subtitle">One Platform. Many Possibilities.</p>
+
+  <h3 style="text-align:center;font-size:13px">Choose Your Background</h3>
+  <div class="bg-selector" id="authThemes">
+    <button class="bg-option active" onclick="setBackground('default',this)">Blue</button>
+    <button class="bg-option" onclick="setBackground('silver',this)">Silver</button>
+    <button class="bg-option" onclick="setBackground('neon',this)">Neon</button>
+    <button class="bg-option" onclick="setBackground('ribbons',this)">Ribbons</button>
+    <button class="bg-option" onclick="setBackground('topo',this)">Topo</button>
+    <button class="bg-option" onclick="setBackground('ai',this)">AI Grid</button>
+  </div>
+
+  <div id="login">
+    <h2>Welcome Back</h2>
+    <input id="loginEmail" type="email" placeholder="Email address" autocomplete="username">
+    <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="main-btn" onclick="login()">LOGIN</button>
+    <p class="link" onclick="showRegister()">Create New Account</p>
+  </div>
+
+  <div id="register" class="hidden">
+    <h2>Create Account</h2>
+    <input id="regName" placeholder="Full name" autocomplete="name">
+    <input id="regEmail" type="email" placeholder="Email address" autocomplete="email">
+    <input id="regPassword" type="password" placeholder="Create password" autocomplete="new-password">
+    <button class="main-btn" onclick="register()">REGISTER</button>
+    <p class="link" onclick="showLogin()">Already registered? Login</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="hidden">
+  <div class="topbar">
+    <div>
+      <h1>⚡ BALAJI HUB</h1>
+      <p>All your tools in one place</p>
+    </div>
+    <div class="actions">
+      <button class="small-btn" onclick="toggleTheme()">☀ / ☾</button>
+      <button class="small-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <h2 id="welcome">Welcome!</h2>
+    <p>Explore your tools and improve your productivity.</p>
+  </div>
+
+  <h2>Choose Background</h2>
+  <div class="bg-selector" id="dashboardThemes">
+    <button class="bg-option active" onclick="setBackground('default',this)">Blue</button>
+    <button class="bg-option" onclick="setBackground('silver',this)">Silver</button>
+    <button class="bg-option" onclick="setBackground('neon',this)">Neon</button>
+    <button class="bg-option" onclick="setBackground('ribbons',this)">Ribbons</button>
+    <button class="bg-option" onclick="setBackground('topo',this)">Topo</button>
+    <button class="bg-option" onclick="setBackground('ai',this)">AI Grid</button>
+  </div>
+
+  <h2>Explore Our Tools</h2>
+  <div class="tools" id="tools"></div>
+
+  <div class="footer">© 2026 BALAJI HUB. All Rights Reserved.</div>
+</div>
+
+<script>
+const tools=[
+ ["📄","PDF Hub"],
+ ["🖼️","Image Tools"],
+ ["📝","Text Tools"],
+ ["📱","QR Code Studio"],
+ ["🧮","Calculator Hub"],
+ ["🎓","Student Hub"],
+ ["📃","Resume Builder"],
+ ["💼","Business Tools"],
+ ["📁","File Manager"],
+ ["🔐","Password Tools"],
+ ["💻","Code Playground"],
+ ["⌨️","Typing Practice"],
+ ["⏱️","Productivity Hub"],
+ ["🎨","Designer Tools"],
+ ["🏷️","Barcode Studio"],
+ ["📚","Study Library"],
+ ["🧩","Template Studio"],
+ ["🔔","Notifications"],
+ ["⚙️","Account Security"]
+];
+
+const background=document.getElementById("background");
+
+function setBackground(name,button){
+  background.className="";
+  if(name!=="default")background.classList.add("bg-"+name);
+
+  document.querySelectorAll(".bg-option").forEach(b=>{
+    b.classList.remove("active");
+  });
+
+  document.querySelectorAll(".bg-selector").forEach(group=>{
+    group.querySelectorAll(".bg-option").forEach(b=>{
+      if(b.textContent.trim().toLowerCase()===
+        (name==="default"?"blue":name))b.classList.add("active");
+    });
+  });
+}
+
+function showLogin(){
+  document.getElementById("register").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+}
+function showRegister(){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("register").classList.remove("hidden");
+}
+
+function login(){
+  alert("Login will be connected to our own Node.js backend in the next step.");
+}
+function register(){
+  alert("Registration will be connected to our own Node.js backend in the next step.");
+}
+
+function openDashboard(name){
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("welcome").textContent="Welcome, "+name+"!";
+}
+
+function logout(){
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("auth").classList.remove("hidden");
+  showLogin();
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+
+document.getElementById("tools").innerHTML=tools.map((tool,index)=>`
+  <div class="tool" style="animation-delay:${index*35}ms">
+    <span class="emoji">${tool[0]}</span>
+    <h3>${tool[1]}</h3>
+  </div>
+`).join("");
+</script>
+
+</body>
+</html>

@@ -182,7 +182,7 @@ async function login() {
 
 /* DASHBOARD TOOLS */
 
-function renderTools() {
+ function renderTools() {
   const container = document.getElementById("tools");
   if (!container) return;
 
@@ -192,6 +192,7 @@ function renderTools() {
     const card = document.createElement("div");
     card.className = "tool";
     card.style.animationDelay = (index * 35) + "ms";
+    card.style.cursor = "pointer";
 
     const emoji = document.createElement("span");
     emoji.className = "emoji";
@@ -201,9 +202,19 @@ function renderTools() {
     heading.textContent = tool[1];
 
     card.append(emoji, heading);
+
+    card.addEventListener("click", () => {
+      if (tool[1] === "PDF Hub") {
+        openPDFHub();
+      } else {
+        alert(tool[1] + " is not available yet. We will build it next.");
+      }
+    });
+
     container.appendChild(card);
   });
 }
+
 
 /* OPEN DASHBOARD */
 

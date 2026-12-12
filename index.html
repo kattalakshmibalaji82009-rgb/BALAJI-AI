@@ -504,7 +504,25 @@ input:focus{border-color:#4c83ff}
 
   <h2>Explore Our Tools</h2>
   <div class="tools" id="tools"></div>
+  
+<!-- MAIN ADMIN PANEL -->
 
+<section id="adminPanel" class="admin-panel hidden">
+  <h2>🛡️ Main Admin Panel</h2>
+  <p class="admin-description">
+    Manage Viewer registrations and account access.
+  </p>
+
+  <button class="small-btn" onclick="loadAdminUsers()">
+    Refresh Users
+  </button>
+
+  <p id="adminMessage" class="admin-message">
+    User list has not been loaded.
+  </p>
+
+  <div id="adminUsers" class="user-list"></div>
+</section>
   <div class="footer">© 2026 BALAJI HUB. All Rights Reserved.</div>
 </div>
 

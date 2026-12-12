@@ -6,7 +6,7 @@
 ================================= */
 
 /* Backend URL will be added after deployment */
-const API_BASE = "https://balaji-ai-vcs3.onrender.com";
+const API_BASE = "";
 
 /* =================================
    TOOL DIRECTORY

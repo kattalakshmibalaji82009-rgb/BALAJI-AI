@@ -1,12 +1,13 @@
 
 import express from "express";
-import cors from "cors";
 import helmet from "helmet";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import rateLimit from "express-rate-limit";
 import pg from "pg";
 import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   randomBytes,
   scrypt as scryptCallback,
@@ -18,13 +19,13 @@ dotenv.config();
 
 const scrypt = promisify(scryptCallback);
 const app = express();
+const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const PgSession = connectPgSimple(session);
 
 const required = [
   "DATABASE_URL",
   "SESSION_SECRET",
-  "APP_ORIGIN",
   "ADMIN_EMAIL",
   "ADMIN_PASSWORD"
 ];
@@ -51,6 +52,10 @@ const pool = new pg.Pool({
   max: 10
 });
 
+pool.on("error", error => {
+  console.error("Unexpected database error:", error.message);
+});
+
 /* PASSWORD HASHING */
 
 async function hashPassword(password) {
@@ -75,33 +80,35 @@ async function verifyPassword(password, stored) {
 
 async function initializeDatabase() {
   await pool.query(`
-    create table if not exists public.app_users (
-      id uuid primary key default gen_random_uuid(),
-      full_name text not null,
-      email text not null unique,
-      password_hash text not null,
-      role text not null default 'viewer'
-        check (role in ('owner','admin','viewer')),
-      status text not null default 'pending'
-        check (status in ('pending','approved','rejected','disabled')),
-      must_change_password boolean not null default false,
-      created_at timestamptz not null default now(),
-      updated_at timestamptz not null default now()
+    CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+    CREATE TABLE IF NOT EXISTS public.app_users (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      full_name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'viewer'
+        CHECK (role IN ('owner','admin','viewer')),
+      status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending','approved','rejected','disabled')),
+      must_change_password BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
 
-    create table if not exists public.activity_logs (
-      id bigint generated always as identity primary key,
-      user_id uuid references public.app_users(id) on delete set null,
-      event_type text not null,
-      details jsonb not null default '{}'::jsonb,
-      created_at timestamptz not null default now()
+    CREATE TABLE IF NOT EXISTS public.activity_logs (
+      id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      user_id UUID REFERENCES public.app_users(id) ON DELETE SET NULL,
+      event_type TEXT NOT NULL,
+      details JSONB NOT NULL DEFAULT '{}'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
 
   const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
 
   const existing = await pool.query(
-    "select id from public.app_users where email = $1",
+    "SELECT id FROM public.app_users WHERE email = $1",
     [email]
   );
 
@@ -111,9 +118,9 @@ async function initializeDatabase() {
     );
 
     await pool.query(
-      `insert into public.app_users
+      `INSERT INTO public.app_users
        (full_name,email,password_hash,role,status)
-       values ($1,$2,$3,'owner','approved')`,
+       VALUES ($1,$2,$3,'owner','approved')`,
       ["Main Admin", email, passwordHash]
     );
 
@@ -127,16 +134,7 @@ async function initializeDatabase() {
 
 app.set("trust proxy", 1);
 
-app.use(helmet({
-  crossOriginResourcePolicy: { policy: "cross-origin" }
-}));
-
-app.use(cors({
-  origin: process.env.APP_ORIGIN,
-  credentials: true,
-  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type"]
-}));
+app.use(helmet());
 
 app.use(express.json({ limit: "1mb" }));
 
@@ -153,7 +151,7 @@ app.use(session({
   cookie: {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    sameSite: "lax",
     maxAge: 1000 * 60 * 60 * 8
   }
 }));
@@ -176,9 +174,9 @@ const registerLimiter = rateLimit({
 
 async function logActivity(userId, eventType, details = {}) {
   await pool.query(
-    `insert into public.activity_logs
+    `INSERT INTO public.activity_logs
      (user_id,event_type,details)
-     values ($1,$2,$3)`,
+     VALUES ($1,$2,$3)`,
     [userId || null, eventType, JSON.stringify(details)]
   );
 }
@@ -256,18 +254,20 @@ app.post("/api/register", registerLimiter, async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     const passwordHash = await hashPassword(password);
 
     const result = await pool.query(
-      `insert into public.app_users
+      `INSERT INTO public.app_users
        (full_name,email,password_hash,role,status)
-       values ($1,$2,$3,'viewer','pending')
-       returning id`,
+       VALUES ($1,$2,$3,'viewer','pending')
+       RETURNING id`,
       [name.trim(), normalizedEmail, passwordHash]
     );
 
-    await logActivity(result.rows[0].id, "registration_submitted");
+    await logActivity(
+      result.rows[0].id,
+      "registration_submitted"
+    );
 
     res.status(201).json({
       message: "Registration submitted. Wait for administrator approval.",
@@ -305,7 +305,7 @@ app.post("/api/login", loginLimiter, async (req, res) => {
     }
 
     const result = await pool.query(
-      "select * from public.app_users where email = $1",
+      "SELECT * FROM public.app_users WHERE email = $1",
       [email.trim().toLowerCase()]
     );
 
@@ -313,6 +313,7 @@ app.post("/api/login", loginLimiter, async (req, res) => {
 
     if (!user || !(await verifyPassword(password, user.password_hash))) {
       await logActivity(user?.id, "failed_login");
+
       return res.status(401).json({
         message: "Incorrect email or password."
       });
@@ -360,13 +361,14 @@ app.post("/api/login", loginLimiter, async (req, res) => {
 app.get("/api/me", requireLogin, async (req, res) => {
   try {
     const result = await pool.query(
-      `select id,full_name,email,role,status,must_change_password
-       from public.app_users where id = $1`,
+      `SELECT id,full_name,email,role,status,must_change_password
+       FROM public.app_users WHERE id = $1`,
       [req.session.user.id]
     );
 
     if (!result.rows[0] || result.rows[0].status !== "approved") {
       req.session.destroy(() => {});
+
       return res.status(403).json({
         message: "Account access is unavailable."
       });
@@ -377,6 +379,8 @@ app.get("/api/me", requireLogin, async (req, res) => {
     res.json({ user: req.session.user });
 
   } catch (error) {
+    console.error("Account error:", error.message);
+
     res.status(500).json({
       message: "Could not load account."
     });
@@ -399,12 +403,15 @@ app.post("/api/logout", requireLogin, async (req, res) => {
       res.clearCookie("balaji.sid", {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
+        sameSite: "lax"
       });
 
       res.json({ message: "Logged out successfully." });
     });
-  } catch {
+
+  } catch (error) {
+    console.error("Logout error:", error.message);
+
     res.status(500).json({
       message: "Logout failed."
     });
@@ -416,9 +423,9 @@ app.post("/api/logout", requireLogin, async (req, res) => {
 app.get("/api/admin/users", requireAdmin, async (req, res) => {
   try {
     const result = await pool.query(
-      `select id,full_name,email,role,status,created_at
-       from public.app_users
-       order by created_at desc`
+      `SELECT id,full_name,email,role,status,created_at
+       FROM public.app_users
+       ORDER BY created_at DESC`
     );
 
     res.json({ users: result.rows });
@@ -430,7 +437,7 @@ app.get("/api/admin/users", requireAdmin, async (req, res) => {
   }
 });
 
-/* ADMIN: APPROVE / REJECT / DISABLE / RESTORE */
+/* ADMIN: CHANGE USER STATUS */
 
 app.patch("/api/admin/users/:id/status", requireAdmin, async (req, res) => {
   try {
@@ -444,7 +451,7 @@ app.patch("/api/admin/users/:id/status", requireAdmin, async (req, res) => {
     }
 
     const result = await pool.query(
-      "select id,role from public.app_users where id = $1",
+      "SELECT id,role FROM public.app_users WHERE id = $1",
       [req.params.id]
     );
 
@@ -472,9 +479,9 @@ app.patch("/api/admin/users/:id/status", requireAdmin, async (req, res) => {
     }
 
     await pool.query(
-      `update public.app_users
-       set status = $1,updated_at = now()
-       where id = $2`,
+      `UPDATE public.app_users
+       SET status = $1,updated_at = now()
+       WHERE id = $2`,
       [status, target.id]
     );
 
@@ -494,7 +501,7 @@ app.patch("/api/admin/users/:id/status", requireAdmin, async (req, res) => {
   }
 });
 
-/* OWNER: DELEGATED ADMIN ROLE MANAGEMENT */
+/* OWNER: ROLE MANAGEMENT */
 
 app.patch("/api/admin/users/:id/role", requireOwner, async (req, res) => {
   try {
@@ -507,10 +514,10 @@ app.patch("/api/admin/users/:id/role", requireOwner, async (req, res) => {
     }
 
     const result = await pool.query(
-      `update public.app_users
-       set role = $1,updated_at = now()
-       where id = $2 and role <> 'owner'
-       returning id`,
+      `UPDATE public.app_users
+       SET role = $1,updated_at = now()
+       WHERE id = $2 AND role <> 'owner'
+       RETURNING id`,
       [role, req.params.id]
     );
 
@@ -541,12 +548,12 @@ app.patch("/api/admin/users/:id/role", requireOwner, async (req, res) => {
 app.get("/api/admin/activity", requireAdmin, async (req, res) => {
   try {
     const result = await pool.query(
-      `select l.id,l.event_type,l.details,l.created_at,
+      `SELECT l.id,l.event_type,l.details,l.created_at,
               u.full_name,u.email
-       from public.activity_logs l
-       left join public.app_users u on u.id = l.user_id
-       order by l.created_at desc
-       limit 200`
+       FROM public.activity_logs l
+       LEFT JOIN public.app_users u ON u.id = l.user_id
+       ORDER BY l.created_at DESC
+       LIMIT 200`
     );
 
     res.json({ activities: result.rows });
@@ -556,6 +563,16 @@ app.get("/api/admin/activity", requireAdmin, async (req, res) => {
       message: "Could not load activity history."
     });
   }
+});
+
+/* SERVE FRONTEND */
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, "index.html"));
+});
+
+app.get("/app.js", (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, "app.js"));
 });
 
 /* ERROR HANDLER */
@@ -576,7 +593,7 @@ async function startServer() {
   await initializeDatabase();
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`BALAJI HUB backend running on port ${PORT}`);
+    console.log(`BALAJI HUB running on port ${PORT}`);
   });
 }
 

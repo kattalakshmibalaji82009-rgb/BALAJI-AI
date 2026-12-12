@@ -561,6 +561,57 @@ input:focus{border-color:#4c83ff}
 
   <h2>Explore Our Tools</h2>
   <div class="tools" id="tools"></div>
+  <!-- PDF HUB -->
+
+<section id="pdfHub" class="pdf-hub hidden">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+    <h2>📄 PDF Hub</h2>
+    <button class="pdf-close" onclick="closePDFHub()">Close PDF Hub</button>
+  </div>
+
+  <p class="pdf-status" id="pdfStatus">
+    Choose a PDF operation below.
+  </p>
+
+  <div class="pdf-actions">
+
+    <div class="pdf-box">
+      <h3>📖 View PDF</h3>
+      <input id="viewPdfFile" type="file" accept="application/pdf">
+      <button onclick="viewPDF()">Open PDF</button>
+    </div>
+
+    <div class="pdf-box">
+      <h3>🔗 Merge PDFs</h3>
+      <p>Select two or more PDF files.</p>
+      <input id="mergePdfFiles" type="file" accept="application/pdf" multiple>
+      <button onclick="mergePDFs()">Merge PDFs</button>
+    </div>
+
+    <div class="pdf-box">
+      <h3>✂️ Split PDF</h3>
+      <p>Enter pages such as 1,3,5-7.</p>
+      <input id="splitPdfFile" type="file" accept="application/pdf">
+      <input id="splitPages" type="text" placeholder="Example: 1,3,5-7">
+      <button onclick="splitPDF()">Split PDF</button>
+    </div>
+
+    <div class="pdf-box">
+      <h3>🔄 Rotate PDF</h3>
+      <input id="rotatePdfFile" type="file" accept="application/pdf">
+      <input id="rotateDegrees" type="number" value="90" step="90" placeholder="Degrees">
+      <p>Rotate all pages.</p>
+      <button onclick="rotatePDF()">Rotate PDF</button>
+    </div>
+
+  </div>
+
+  <iframe
+    id="pdfViewer"
+    class="pdf-viewer hidden"
+    title="PDF viewer">
+  </iframe>
+</section>
   
 <!-- MAIN ADMIN PANEL -->
 

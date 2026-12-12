@@ -1,0 +1,586 @@
+
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import rateLimit from "express-rate-limit";
+import pg from "pg";
+import dotenv from "dotenv";
+import {
+  randomBytes,
+  scrypt as scryptCallback,
+  timingSafeEqual
+} from "node:crypto";
+import { promisify } from "node:util";
+
+dotenv.config();
+
+const scrypt = promisify(scryptCallback);
+const app = express();
+const PORT = process.env.PORT || 3000;
+const PgSession = connectPgSimple(session);
+
+const required = [
+  "DATABASE_URL",
+  "SESSION_SECRET",
+  "APP_ORIGIN",
+  "ADMIN_EMAIL",
+  "ADMIN_PASSWORD"
+];
+
+for (const key of required) {
+  if (!process.env[key]) {
+    throw new Error(`Missing environment variable: ${key}`);
+  }
+}
+
+if (process.env.SESSION_SECRET.length < 32) {
+  throw new Error("SESSION_SECRET must be at least 32 characters.");
+}
+
+if (process.env.ADMIN_PASSWORD.length < 12) {
+  throw new Error("ADMIN_PASSWORD must be at least 12 characters.");
+}
+
+/* DATABASE CONNECTION */
+
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false },
+  max: 10
+});
+
+/* PASSWORD HASHING */
+
+async function hashPassword(password) {
+  const salt = randomBytes(16).toString("hex");
+  const derived = await scrypt(password, salt, 64);
+
+  return `${salt}:${Buffer.from(derived).toString("hex")}`;
+}
+
+async function verifyPassword(password, stored) {
+  if (!stored || !stored.includes(":")) return false;
+
+  const [salt, hash] = stored.split(":");
+  const expected = Buffer.from(hash, "hex");
+  const actual = Buffer.from(await scrypt(password, salt, 64));
+
+  return expected.length === actual.length &&
+    timingSafeEqual(expected, actual);
+}
+
+/* DATABASE INITIALIZATION */
+
+async function initializeDatabase() {
+  await pool.query(`
+    create table if not exists public.app_users (
+      id uuid primary key default gen_random_uuid(),
+      full_name text not null,
+      email text not null unique,
+      password_hash text not null,
+      role text not null default 'viewer'
+        check (role in ('owner','admin','viewer')),
+      status text not null default 'pending'
+        check (status in ('pending','approved','rejected','disabled')),
+      must_change_password boolean not null default false,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    );
+
+    create table if not exists public.activity_logs (
+      id bigint generated always as identity primary key,
+      user_id uuid references public.app_users(id) on delete set null,
+      event_type text not null,
+      details jsonb not null default '{}'::jsonb,
+      created_at timestamptz not null default now()
+    );
+  `);
+
+  const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
+
+  const existing = await pool.query(
+    "select id from public.app_users where email = $1",
+    [email]
+  );
+
+  if (existing.rowCount === 0) {
+    const passwordHash = await hashPassword(
+      process.env.ADMIN_PASSWORD
+    );
+
+    await pool.query(
+      `insert into public.app_users
+       (full_name,email,password_hash,role,status)
+       values ($1,$2,$3,'owner','approved')`,
+      ["Main Admin", email, passwordHash]
+    );
+
+    console.log("Main Admin account created.");
+  } else {
+    console.log("Main Admin account already exists.");
+  }
+}
+
+/* MIDDLEWARE */
+
+app.set("trust proxy", 1);
+
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" }
+}));
+
+app.use(cors({
+  origin: process.env.APP_ORIGIN,
+  credentials: true,
+  methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type"]
+}));
+
+app.use(express.json({ limit: "1mb" }));
+
+app.use(session({
+  name: "balaji.sid",
+  store: new PgSession({
+    pool,
+    tableName: "user_sessions",
+    createTableIfMissing: true
+  }),
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    maxAge: 1000 * 60 * 60 * 8
+  }
+}));
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
+const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false
+});
+
+/* HELPER FUNCTIONS */
+
+async function logActivity(userId, eventType, details = {}) {
+  await pool.query(
+    `insert into public.activity_logs
+     (user_id,event_type,details)
+     values ($1,$2,$3)`,
+    [userId || null, eventType, JSON.stringify(details)]
+  );
+}
+
+function requireLogin(req, res, next) {
+  if (!req.session.user) {
+    return res.status(401).json({
+      message: "Please log in first."
+    });
+  }
+
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  if (!req.session.user ||
+      !["owner", "admin"].includes(req.session.user.role)) {
+    return res.status(403).json({
+      message: "Administrator access required."
+    });
+  }
+
+  next();
+}
+
+function requireOwner(req, res, next) {
+  if (req.session.user?.role !== "owner") {
+    return res.status(403).json({
+      message: "Main Admin access required."
+    });
+  }
+
+  next();
+}
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    name: user.full_name,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+    mustChangePassword: user.must_change_password
+  };
+}
+
+/* HEALTH CHECK */
+
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    application: "BALAJI HUB"
+  });
+});
+
+/* REGISTRATION */
+
+app.post("/api/register", registerLimiter, async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      name.trim().length < 2 ||
+      name.trim().length > 100 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      password.length < 10 ||
+      password.length > 128
+    ) {
+      return res.status(400).json({
+        message: "Enter valid details and a password of at least 10 characters."
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const passwordHash = await hashPassword(password);
+
+    const result = await pool.query(
+      `insert into public.app_users
+       (full_name,email,password_hash,role,status)
+       values ($1,$2,$3,'viewer','pending')
+       returning id`,
+      [name.trim(), normalizedEmail, passwordHash]
+    );
+
+    await logActivity(result.rows[0].id, "registration_submitted");
+
+    res.status(201).json({
+      message: "Registration submitted. Wait for administrator approval.",
+      status: "pending"
+    });
+
+  } catch (error) {
+    if (error.code === "23505") {
+      return res.status(409).json({
+        message: "An account with this email already exists."
+      });
+    }
+
+    console.error("Registration error:", error.message);
+
+    res.status(500).json({
+      message: "Registration could not be completed."
+    });
+  }
+});
+
+/* LOGIN */
+
+app.post("/api/login", loginLimiter, async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Enter your email and password."
+      });
+    }
+
+    const result = await pool.query(
+      "select * from public.app_users where email = $1",
+      [email.trim().toLowerCase()]
+    );
+
+    const user = result.rows[0];
+
+    if (!user || !(await verifyPassword(password, user.password_hash))) {
+      await logActivity(user?.id, "failed_login");
+      return res.status(401).json({
+        message: "Incorrect email or password."
+      });
+    }
+
+    if (user.status !== "approved") {
+      await logActivity(user.id, "login_blocked", {
+        status: user.status
+      });
+
+      return res.status(403).json({
+        message: "Account status: " + user.status,
+        status: user.status
+      });
+    }
+
+    await new Promise((resolve, reject) => {
+      req.session.regenerate(error => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+
+    req.session.user = publicUser(user);
+
+    await logActivity(user.id, "successful_login");
+
+    res.json({
+      message: "Login successful.",
+      status: "approved",
+      user: publicUser(user)
+    });
+
+  } catch (error) {
+    console.error("Login error:", error.message);
+
+    res.status(500).json({
+      message: "Login could not be completed."
+    });
+  }
+});
+
+/* CURRENT ACCOUNT */
+
+app.get("/api/me", requireLogin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `select id,full_name,email,role,status,must_change_password
+       from public.app_users where id = $1`,
+      [req.session.user.id]
+    );
+
+    if (!result.rows[0] || result.rows[0].status !== "approved") {
+      req.session.destroy(() => {});
+      return res.status(403).json({
+        message: "Account access is unavailable."
+      });
+    }
+
+    req.session.user = publicUser(result.rows[0]);
+
+    res.json({ user: req.session.user });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Could not load account."
+    });
+  }
+});
+
+/* LOGOUT */
+
+app.post("/api/logout", requireLogin, async (req, res) => {
+  try {
+    await logActivity(req.session.user.id, "logout");
+
+    req.session.destroy(error => {
+      if (error) {
+        return res.status(500).json({
+          message: "Logout failed."
+        });
+      }
+
+      res.clearCookie("balaji.sid", {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
+      });
+
+      res.json({ message: "Logged out successfully." });
+    });
+  } catch {
+    res.status(500).json({
+      message: "Logout failed."
+    });
+  }
+});
+
+/* ADMIN: VIEW USERS */
+
+app.get("/api/admin/users", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `select id,full_name,email,role,status,created_at
+       from public.app_users
+       order by created_at desc`
+    );
+
+    res.json({ users: result.rows });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Could not load users."
+    });
+  }
+});
+
+/* ADMIN: APPROVE / REJECT / DISABLE / RESTORE */
+
+app.patch("/api/admin/users/:id/status", requireAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+    const allowed = ["approved", "rejected", "disabled"];
+
+    if (!allowed.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid account status."
+      });
+    }
+
+    const result = await pool.query(
+      "select id,role from public.app_users where id = $1",
+      [req.params.id]
+    );
+
+    const target = result.rows[0];
+
+    if (!target) {
+      return res.status(404).json({
+        message: "Account not found."
+      });
+    }
+
+    if (target.role === "owner") {
+      return res.status(403).json({
+        message: "The Main Admin account is protected."
+      });
+    }
+
+    if (
+      target.role === "admin" &&
+      req.session.user.role !== "owner"
+    ) {
+      return res.status(403).json({
+        message: "Only Main Admin can manage delegated admins."
+      });
+    }
+
+    await pool.query(
+      `update public.app_users
+       set status = $1,updated_at = now()
+       where id = $2`,
+      [status, target.id]
+    );
+
+    await logActivity(req.session.user.id, "account_status_changed", {
+      targetUserId: target.id,
+      status
+    });
+
+    res.json({
+      message: "Account status updated."
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Account update failed."
+    });
+  }
+});
+
+/* OWNER: DELEGATED ADMIN ROLE MANAGEMENT */
+
+app.patch("/api/admin/users/:id/role", requireOwner, async (req, res) => {
+  try {
+    const { role } = req.body;
+
+    if (!["admin", "viewer"].includes(role)) {
+      return res.status(400).json({
+        message: "Invalid role."
+      });
+    }
+
+    const result = await pool.query(
+      `update public.app_users
+       set role = $1,updated_at = now()
+       where id = $2 and role <> 'owner'
+       returning id`,
+      [role, req.params.id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        message: "Account not found or protected."
+      });
+    }
+
+    await logActivity(req.session.user.id, "role_changed", {
+      targetUserId: req.params.id,
+      role
+    });
+
+    res.json({
+      message: "Role updated."
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Role update failed."
+    });
+  }
+});
+
+/* ADMIN: ACTIVITY HISTORY */
+
+app.get("/api/admin/activity", requireAdmin, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `select l.id,l.event_type,l.details,l.created_at,
+              u.full_name,u.email
+       from public.activity_logs l
+       left join public.app_users u on u.id = l.user_id
+       order by l.created_at desc
+       limit 200`
+    );
+
+    res.json({ activities: result.rows });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Could not load activity history."
+    });
+  }
+});
+
+/* ERROR HANDLER */
+
+app.use((error, req, res, next) => {
+  console.error("Server error:", error.message);
+
+  if (res.headersSent) return next(error);
+
+  res.status(500).json({
+    message: "An unexpected server error occurred."
+  });
+});
+
+/* START SERVER */
+
+async function startServer() {
+  await initializeDatabase();
+
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`BALAJI HUB backend running on port ${PORT}`);
+  });
+}
+
+startServer().catch(error => {
+  console.error("Server startup failed:", error);
+  process.exit(1);
+});

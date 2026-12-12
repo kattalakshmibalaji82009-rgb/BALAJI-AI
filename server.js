@@ -134,7 +134,13 @@ async function initializeDatabase() {
 
 app.set("trust proxy", 1);
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      scriptSrcAttr: ["'unsafe-inline'"]
+    }
+  }
+}));
 
 app.use(express.json({ limit: "1mb" }));
 

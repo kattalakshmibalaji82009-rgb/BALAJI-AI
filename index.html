@@ -364,6 +364,72 @@ input:focus{border-color:#4c83ff}
     transition:none!important;
   }
 }
+  /* MAIN ADMIN PANEL */
+
+.admin-panel{
+  margin:25px 0;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--glass);
+  backdrop-filter:blur(15px);
+}
+
+.admin-panel h2{margin-bottom:10px}
+
+.admin-description{
+  color:var(--muted);
+  margin-bottom:18px;
+  font-size:14px;
+}
+
+.user-list{
+  display:grid;
+  gap:12px;
+}
+
+.user-card{
+  padding:15px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#ffffff0b;
+}
+
+.user-card p{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:6px;
+  overflow-wrap:anywhere;
+}
+
+.user-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+.user-actions button{
+  padding:9px 12px;
+  border-radius:8px;
+  color:white;
+  background:#4169e1;
+}
+
+.user-actions button.reject{
+  background:#b83245;
+}
+
+.user-actions button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.admin-message{
+  color:var(--muted);
+  margin:12px 0;
+  font-size:14px;
+}
 </style>
 </head>
 
